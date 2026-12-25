@@ -15,7 +15,7 @@ body {
 header {
   background-color: #0056b3;
   color: #fff;
-  padding: 20px;
+  padding: 12px 20px;
   text-align: center;
 }
 
@@ -31,7 +31,7 @@ header h1 {
 }
 
 .college-logo {
-  width: min(260px, 80vw);
+  width: min(220px, 70vw);
   height: auto;
   object-fit: contain;
   background: #fff;
