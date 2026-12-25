@@ -22,10 +22,9 @@ body {
 
 .header {
   width: 100vw;
-  background-color: #0351a5;
-  color: #fff;
-  padding: 12px 20px;
-  text-align: center;
+  background-color: #fff;
+  padding: 0;
+  text-align: left;
   box-sizing: border-box;
 }
 
@@ -38,28 +37,18 @@ body {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 14px;
-  margin-bottom: 8px;
+  width: 100%;
 }
 
 .college-logo {
-  width: min(150px, 60vw);
+  width: 100%;
+  max-height: 150px;
   height: auto;
-  object-fit: contain;
-  background: #fff;
-  border-radius: 8px;
-  padding: 3px;
-}
-
-.college-brand {
-  margin-bottom: 6px;
+  object-fit: cover;
+  display: block;
 }
 
 @media (max-width: 600px) {
-  .college-brand {
-    flex-direction: column;
-  }
-
 }
 
 .attendance-section {
