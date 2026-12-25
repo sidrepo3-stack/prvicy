@@ -23,6 +23,29 @@ header h1 {
   font-size: 36px;
 }
 
+.college-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.college-logo {
+  width: min(260px, 80vw);
+  height: auto;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 8px;
+  padding: 4px;
+}
+
+@media (max-width: 600px) {
+  .college-brand {
+    flex-direction: column;
+  }
+
+}
+
 main {
   display: flex;
   gap: 2em;
