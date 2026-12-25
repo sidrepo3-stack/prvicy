@@ -29,8 +29,9 @@ header h1 {
 .college-brand {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 14px;
+  margin-bottom: 6px;
 }
 
 .college-logo {
