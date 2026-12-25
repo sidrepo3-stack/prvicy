@@ -1,7 +1,6 @@
 from django.shortcuts import render
 from django.http import HttpResponseRedirect
 from django.urls import reverse
-from django.contrib.auth.decorators import user_passes_test
 from .models import Student
 import qrcode
 import os
@@ -48,7 +47,6 @@ def faculty_view(request):
         )
 
 
-@user_passes_test(lambda user: user.is_active and user.is_superuser, login_url="/admin/login/")
 def add_manually(request):
     students = Student.objects.all().order_by("s_roll")
     return render(
