@@ -1,0 +1,128 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "QR Attendance: Install dependencies",
+			"type": "shell",
+			"command": "C:\\Users\\User\\Documents\\QR-Attendance-System-main\\.venv\\Scripts\\python.exe",
+			"args": [
+				"-m",
+				"pip",
+				"install",
+				"-r",
+				"requirements.txt"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Apply migrations",
+			"type": "shell",
+			"command": "C:\\Users\\User\\Documents\\QR-Attendance-System-main\\.venv\\Scripts\\python.exe",
+			"args": [
+				"manage.py",
+				"migrate",
+				"--noinput"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Django system check",
+			"type": "shell",
+			"command": "C:\\Users\\User\\Documents\\QR-Attendance-System-main\\.venv\\Scripts\\python.exe",
+			"args": [
+				"manage.py",
+				"check"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Start server",
+			"type": "shell",
+			"command": "C:\\Users\\User\\Documents\\QR-Attendance-System-main\\.venv\\Scripts\\python.exe",
+			"args": [
+				"manage.py",
+				"runserver",
+				"0.0.0.0:8000",
+				"--noreload"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Install deployment dependencies",
+			"type": "shell",
+			"command": "C:\\Users\\User\\Documents\\QR-Attendance-System-main\\.venv\\Scripts\\python.exe",
+			"args": [
+				"-m",
+				"pip",
+				"install",
+				"-r",
+				"requirements.txt"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Deployment check",
+			"type": "shell",
+			"command": "C:\\Users\\User\\Documents\\QR-Attendance-System-main\\.venv\\Scripts\\python.exe",
+			"args": [
+				"manage.py",
+				"check",
+				"--deploy"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Final Django check",
+			"type": "shell",
+			"command": "C:\\Users\\User\\Documents\\QR-Attendance-System-main\\.venv\\Scripts\\python.exe",
+			"args": [
+				"manage.py",
+				"check"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Initialize Git and inspect remote",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"init",
+				"-b",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Configure Git remote",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"remote",
+				"add",
+				"origin",
+				"https://github.com/sidrepo3-stack/prvicy.git"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Stage project",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"add",
+				"."
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

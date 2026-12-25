@@ -1,0 +1,7 @@
+qrcode
+django
+pillow
+dj-database-url
+psycopg[binary]
+gunicorn
+whitenoise
