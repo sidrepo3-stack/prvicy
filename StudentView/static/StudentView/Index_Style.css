@@ -22,11 +22,11 @@ body {
 
 .header {
   width: 100vw;
-  max-width: 100%;
   background-color: #0351a5;
   color: #fff;
   padding: 12px 20px;
   text-align: center;
+  box-sizing: border-box;
 }
 
 .header-title {
