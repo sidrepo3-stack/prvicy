@@ -62,6 +62,24 @@ main {
   height: 100vh;
 }
 
+@media (max-width: 900px) {
+  main {
+    flex-direction: column;
+    height: auto;
+    padding: 20px 12px 40px;
+  }
+
+  .marked-list,
+  .attendance-container {
+    width: min(480px, 100%);
+  }
+
+  .attendance-card img {
+    width: min(280px, 80vw);
+    height: auto;
+  }
+}
+
 .attendance-container {
   background-color: #fff;
   padding: 20px;
