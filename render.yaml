@@ -2,6 +2,7 @@ services:
   - type: web
     name: qr-attendance-system
     runtime: python
+    plan: free
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
     startCommand: gunicorn QR_Attendance_System.wsgi:application
     envVars:
