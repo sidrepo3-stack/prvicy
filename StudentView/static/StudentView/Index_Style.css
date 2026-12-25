@@ -40,12 +40,16 @@ body {
 }
 
 .college-logo {
-  width: min(220px, 70vw);
+  width: min(150px, 60vw);
   height: auto;
   object-fit: contain;
   background: #fff;
   border-radius: 8px;
-  padding: 4px;
+  padding: 3px;
+}
+
+.college-brand {
+  margin-bottom: 6px;
 }
 
 @media (max-width: 600px) {
