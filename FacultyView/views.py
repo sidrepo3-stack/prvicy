@@ -13,9 +13,7 @@ from openpyxl import Workbook
 
 
 def qrgenerator(request):
-    link = os.getenv("PUBLIC_APP_URL", request.build_absolute_uri("/qr_attendance"))
-    if not link.endswith("/qr_attendance"):
-        link = link.rstrip("/") + "/qr_attendance"
+    link = request.build_absolute_uri("/qr_attendance")
 
     qr = qrcode.QRCode(
         version=1,
