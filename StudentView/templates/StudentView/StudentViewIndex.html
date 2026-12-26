@@ -51,7 +51,7 @@
             <li class="manual-empty">No students are available.</li>
             {% endfor %}
           </ul>
-          <button type="submit" class="manual-submit">Submit attendance</button>
+          <button type="submit" class="manual-submit" {% if not students %}disabled{% endif %}>Submit attendance</button>
         </form>
       </section>
     </main>
