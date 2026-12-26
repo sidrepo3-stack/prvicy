@@ -4,6 +4,7 @@ from django.urls import reverse
 from .models import Student
 import qrcode
 import os
+from io import BytesIO
 from StudentView.views import present
 from StudentView.models import Attendance
 from django.utils import timezone
@@ -16,20 +17,22 @@ def qrgenerator(request):
     if not link.endswith("/qr_attendance"):
         link = link.rstrip("/") + "/qr_attendance"
 
-    # Function to generate and display a QR code
-    def generate_qr_code(link):
-        qr = qrcode.QRCode(
-            version=1,
-            error_correction=qrcode.constants.ERROR_CORRECT_L,
-            box_size=10,
-            border=4,
-        )
-        qr.add_data(link)
-        qr.make(fit=True)
-        img = qr.make_image(fill_color="black", back_color="white")
-        img.save("FacultyView/static/FacultyView/qrcode.png")
+    qr = qrcode.QRCode(
+        version=1,
+        error_correction=qrcode.constants.ERROR_CORRECT_L,
+        box_size=10,
+        border=4,
+    )
+    qr.add_data(link)
+    qr.make(fit=True)
+    return qr.make_image(fill_color="black", back_color="white"), link
 
-    generate_qr_code(link)
+
+def attendance_qr(request):
+    image, _ = qrgenerator(request)
+    output = BytesIO()
+    image.save(output, "PNG")
+    return HttpResponse(output.getvalue(), content_type="image/png")
 
 
 def faculty_view(request):
@@ -41,7 +44,6 @@ def faculty_view(request):
         return HttpResponseRedirect("/")
 
     else:
-        qrgenerator(request)
         qr_attendance = Attendance.objects.filter(date=timezone.localdate()).select_related("profile").order_by("marked_at")
         return render(
             request,
