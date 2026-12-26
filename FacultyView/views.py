@@ -9,7 +9,11 @@ from StudentView.views import present
 from StudentView.models import Attendance
 from django.utils import timezone
 from django.http import HttpResponse
+from django.contrib import messages
+from datetime import datetime
+from django.db import transaction
 from openpyxl import Workbook
+from StudentView.models import DeviceProfile
 
 
 def qrgenerator(request):
@@ -55,6 +59,59 @@ def faculty_view(request):
 
 def add_manually(request):
     students = Student.objects.all().order_by("s_roll")
+    if request.method == "POST" and "manual-entry" in request.POST:
+        name = request.POST.get("manual_name", "").strip()
+        date_value = request.POST.get("manual_date", "").strip()
+        in_value = request.POST.get("manual_in", "").strip()
+        out_value = request.POST.get("manual_out", "").strip()
+        try:
+            attendance_date = datetime.strptime(date_value, "%Y-%m-%d").date()
+            in_time = datetime.strptime(in_value, "%H:%M").time()
+            check_in = timezone.make_aware(datetime.combine(attendance_date, in_time))
+            check_out = None
+            if out_value:
+                out_time = datetime.strptime(out_value, "%H:%M").time()
+                check_out = timezone.make_aware(datetime.combine(attendance_date, out_time))
+                if check_out < check_in:
+                    raise ValueError("OUT time cannot be earlier than IN time.")
+        except (TypeError, ValueError):
+            messages.error(request, "Please enter a valid name, date, IN time and OUT time.")
+            return render(
+                request,
+                "StudentView/StudentViewIndex.html",
+                {"students": students, "manual_error": "Please enter valid attendance details."},
+            )
+
+        if not name:
+            messages.error(request, "Name is required.")
+            return render(
+                request,
+                "StudentView/StudentViewIndex.html",
+                {"students": students, "manual_error": "Name is required."},
+            )
+
+        batch_time = in_value
+        batch_end = out_value or "23:59"
+        with transaction.atomic():
+            profile = DeviceProfile.objects.filter(name=name).first()
+            if profile is None:
+                profile = DeviceProfile.objects.create(
+                    name=name,
+                    batch_time=batch_time,
+                    batch_end=batch_end,
+                )
+            attendance, _ = Attendance.objects.update_or_create(
+                profile=profile,
+                date=attendance_date,
+                defaults={
+                    "check_in": check_in,
+                    "check_out": check_out,
+                    "status": "On time",
+                },
+            )
+        messages.success(request, f"Manual attendance saved for {name}.")
+        return HttpResponseRedirect("/add_manually")
+
     return render(
         request,
         "StudentView/StudentViewIndex.html",

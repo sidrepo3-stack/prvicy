@@ -23,6 +23,42 @@
         <p class="manual-eyebrow">Manual attendance</p>
         <h2 class="section-title">Select your name</h2>
         <p class="manual-subtitle">Choose one student, then submit the attendance record.</p>
+        {% if messages %}
+          {% for message in messages %}
+            <p class="manual-message {{ message.tags }}">{{ message }}</p>
+          {% endfor %}
+        {% endif %}
+        {% if manual_error %}
+          <p class="manual-message error">{{ manual_error }}</p>
+        {% endif %}
+
+        <details class="custom-entry">
+          <summary>+ Add entry manually</summary>
+          <form class="custom-manual-form" method="POST" action="{% url 'add_manually' %}">
+            {% csrf_token %}
+            <input type="hidden" name="manual-entry" value="1" />
+            <label>
+              Name
+              <input type="text" name="manual_name" maxlength="100" placeholder="Enter student name" required />
+            </label>
+            <div class="manual-time-grid">
+              <label>
+                Date
+                <input type="date" name="manual_date" required />
+              </label>
+              <label>
+                IN time
+                <input type="time" name="manual_in" required />
+              </label>
+              <label>
+                OUT time
+                <input type="time" name="manual_out" />
+              </label>
+            </div>
+            <button type="submit" class="manual-submit">Save manual entry</button>
+          </form>
+        </details>
+
         <form
           class="manual-form"
           method="POST"
