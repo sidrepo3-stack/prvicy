@@ -377,6 +377,80 @@ button:disabled {
   color: #991b1b;
 }
 
+.attendance-remove-section {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.attendance-remove-section h3 {
+  margin: 4px 0 14px;
+  font-size: 21px;
+}
+
+.remove-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.remove-panel {
+  display: grid;
+  gap: 9px;
+  padding: 16px;
+  border: 1px solid #fecaca;
+  border-radius: 14px;
+  background: #fff7f7;
+}
+
+.remove-panel h4 {
+  margin: 0 0 2px;
+  color: #991b1b;
+}
+
+.remove-panel select {
+  width: 100%;
+  height: 46px;
+  border: 1px solid #cbd5e1;
+  border-radius: 11px;
+  padding: 0 10px;
+  background: #fff;
+  color: var(--ink);
+  opacity: 1;
+  position: static;
+  pointer-events: auto;
+}
+
+.remove-button {
+  height: 44px;
+  background: #dc2626;
+  box-shadow: none;
+}
+
+.manual-student-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.manual-student-row .manual-student-label {
+  height: 100%;
+}
+
+.inline-remove {
+  display: flex;
+  align-items: center;
+}
+
+.inline-remove button {
+  height: 42px;
+  padding: 0 12px;
+  background: #dc2626;
+  box-shadow: none;
+  font-size: 13px;
+}
+
 .manual-page .footer {
   margin-top: auto;
   background: #1e3a8a;
@@ -395,6 +469,10 @@ button:disabled {
   }
 
   .manual-time-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .remove-panels {
     grid-template-columns: 1fr;
   }
 }

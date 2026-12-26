@@ -169,7 +169,7 @@ body {
 
 .record {
   display: grid;
-  grid-template-columns: 44px 1fr auto auto auto;
+  grid-template-columns: 44px 1fr auto auto auto auto;
   gap: 12px;
   align-items: center;
   padding: 12px;
@@ -222,6 +222,18 @@ body {
 .status.late {
   background: #ffedd5;
   color: #9a3412;
+}
+
+.dashboard-remove button {
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  color: #fff;
+  background: #dc2626;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 800;
 }
 
 .empty {
@@ -290,5 +302,9 @@ footer {
   .status {
     grid-column: 3;
     grid-row: 1;
+  }
+
+  .dashboard-remove {
+    grid-column: 3;
   }
 }

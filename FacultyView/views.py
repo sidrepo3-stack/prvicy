@@ -39,6 +39,9 @@ def attendance_qr(request):
 
 def faculty_view(request):
     if request.method == "POST":
+        if "attendance_id" in request.POST:
+            Attendance.objects.filter(id=request.POST["attendance_id"]).delete()
+            return HttpResponseRedirect("/")
         student_roll = request.POST["student_id"]
         student = Student.objects.get(s_roll=student_roll)
         if student in present:
@@ -59,6 +62,16 @@ def faculty_view(request):
 
 def add_manually(request):
     students = Student.objects.all().order_by("s_roll")
+    if request.method == "POST" and "remove_student" in request.POST:
+        Student.objects.filter(s_roll=request.POST["remove_student"]).delete()
+        messages.success(request, "Student removed.")
+        return HttpResponseRedirect("/add_manually")
+
+    if request.method == "POST" and "remove_attendance" in request.POST:
+        Attendance.objects.filter(id=request.POST["remove_attendance"]).delete()
+        messages.success(request, "Attendance record removed.")
+        return HttpResponseRedirect("/add_manually")
+
     if request.method == "POST" and "manual-entry" in request.POST:
         name = request.POST.get("manual_name", "").strip()
         date_value = request.POST.get("manual_date", "").strip()
@@ -117,6 +130,7 @@ def add_manually(request):
         "StudentView/StudentViewIndex.html",
         {
             "students": students,
+            "attendance_records": Attendance.objects.select_related("profile").order_by("-date", "-marked_at"),
         },
     )
 

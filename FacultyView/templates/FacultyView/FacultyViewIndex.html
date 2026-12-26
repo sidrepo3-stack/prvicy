@@ -63,6 +63,11 @@
             </div>
             <div class="record-total">{{ attendance.total_time }}</div>
             <span class="status {{ attendance.status|lower|slugify }}">{{ attendance.status }}</span>
+            <form method="POST" class="dashboard-remove">
+              {% csrf_token %}
+              <input type="hidden" name="attendance_id" value="{{ attendance.id }}" />
+              <button type="submit" onclick="return confirm('Remove this attendance record?');">Remove</button>
+            </form>
           </article>
           {% empty %}
           <div class="empty">No QR attendance yet.</div>

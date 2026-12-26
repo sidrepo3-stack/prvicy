@@ -68,6 +68,7 @@
           <ul class="student-list">
             {% for student in students %}
             <li class="manual-student">
+              <div class="manual-student-row">
               <label class="manual-student-label" for="student-{{ forloop.counter }}">
                 <input
                   id="student-{{ forloop.counter }}"
@@ -82,6 +83,12 @@
                   <small>{{ student.s_roll }}</small>
                 </span>
               </label>
+              <form method="POST" action="{% url 'add_manually' %}" class="inline-remove">
+                {% csrf_token %}
+                <input type="hidden" name="remove_student" value="{{ student.s_roll }}" />
+                <button type="submit" onclick="return confirm('Remove this student?');">Remove</button>
+              </form>
+              </div>
             </li>
             {% empty %}
             <li class="manual-empty">No students are available.</li>
@@ -89,6 +96,39 @@
           </ul>
           <button type="submit" class="manual-submit" {% if not students %}disabled{% endif %}>Submit attendance</button>
         </form>
+
+        <section class="attendance-remove-section">
+          <p class="manual-eyebrow">Remove data</p>
+          <h3>Choose what to remove</h3>
+
+          <div class="remove-panels">
+            <form method="POST" action="{% url 'add_manually' %}" class="remove-panel">
+              {% csrf_token %}
+              <h4>Remove student</h4>
+              <label for="remove-student">Select student</label>
+              <select id="remove-student" name="remove_student" required>
+                <option value="">Choose a student</option>
+                {% for student in students %}
+                <option value="{{ student.s_roll }}">{{ student.s_fname }} {{ student.s_lname }} ({{ student.s_roll }})</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="remove-button" onclick="return confirm('Remove selected student?');">Remove student</button>
+            </form>
+
+            <form method="POST" action="{% url 'add_manually' %}" class="remove-panel">
+              {% csrf_token %}
+              <h4>Remove attendance record</h4>
+              <label for="remove-attendance">Select manual / QR record</label>
+              <select id="remove-attendance" name="remove_attendance" required>
+                <option value="">Choose a record</option>
+                {% for attendance in attendance_records %}
+                <option value="{{ attendance.id }}">{{ attendance.profile.name }} — {{ attendance.date|date:"M d, Y" }} — IN {{ attendance.check_in|date:"h:i A"|default:"-" }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="remove-button" onclick="return confirm('Remove selected attendance record?');">Remove record</button>
+            </form>
+          </div>
+        </section>
       </section>
     </main>
 
