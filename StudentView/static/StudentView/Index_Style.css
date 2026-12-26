@@ -1,118 +1,181 @@
 * {
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
+}
+
+:root {
+  --ink: #17213a;
+  --muted: #64748b;
+  --blue: #2563eb;
+  --blue-dark: #1d4ed8;
+  --panel: rgba(255, 255, 255, 0.96);
 }
 
 body {
-  font-family: Arial, sans-serif;
-  background-color: #f4f4f4;
-  color: #333;
   margin: 0;
-  overflow-x: hidden;
+  min-height: 100vh;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 15% 15%, rgba(96, 165, 250, 0.28), transparent 32rem),
+    radial-gradient(circle at 85% 85%, rgba(45, 212, 191, 0.18), transparent 28rem),
+    #eef3ff;
 }
 
-.container {
-  display: flex;
-  flex-direction: column;
-  max-width: 650px;
-  margin: 0 auto;
-  padding: 20px;
+.qr-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
 }
 
-.header {
-  width: 100vw;
-  background-color: #fff;
-  padding: 0;
-  text-align: left;
-  box-sizing: border-box;
+.qr-card {
+  width: min(560px, 100%);
+  padding: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 28px;
+  background: var(--panel);
+  box-shadow: 0 24px 70px rgba(30, 64, 175, 0.16);
+  backdrop-filter: blur(14px);
 }
 
-.header-title {
-  font-size: 36px;
-  font-weight: bold;
-}
-
-.college-brand {
+.brand {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  width: 100%;
+  gap: 14px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #e2e8f0;
 }
 
-.college-logo {
-  width: 100%;
-  max-height: 150px;
-  height: auto;
-  object-fit: cover;
-  display: block;
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--blue), #0ea5e9);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
 }
 
-@media (max-width: 600px) {
-}
-
-.attendance-section {
-  background-color: #fff;
-  padding: 20px;
-  border-radius: 5px;
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
-  text-align: center;
-  margin-top: 20px;
-}
-
-.section-title {
+.brand h1 {
+  margin: 0;
   font-size: 24px;
-  margin-bottom: 20px;
-  color: #333;
 }
 
-.student-list {
-  list-style: none;
-  padding: 0;
+.brand p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 13px;
 }
 
-.student {
-  margin-bottom: 10px;
+.intro,
+.welcome {
+  margin: 24px 0 20px;
 }
 
-.student-label {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  cursor: pointer;
-  background-color: #f9f9f9;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  padding: 10px 20px;
-  transition: background-color 0.3s ease;
+.intro h2,
+.welcome h2 {
+  margin: 4px 0 8px;
+  font-size: 27px;
 }
 
-.student-label:hover {
-  background-color: #e0e0e0;
+.intro p,
+.welcome p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
 }
 
-.submit-button {
-  background-color: #007bff;
-  color: #fff;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  font-weight: bold;
-  font-size: 16px;
-  margin-top: 20px;
+.eyebrow {
+  color: var(--blue) !important;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
 }
 
-.submit-button:hover {
-  background-color: #0056b3;
+.alert {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  color: #991b1b;
+  background: #fff1f2;
 }
 
-.footer {
-  background-color: #0350a1;
-  color: #fff;
-  text-align: center;
-  padding: 10px 0;
-  /* position: absolute; */
-  bottom: 0;
+form {
+  display: grid;
+  gap: 16px;
+}
+
+label {
+  display: grid;
+  gap: 8px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.time-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+input {
   width: 100%;
+  height: 48px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 0 14px;
+  color: var(--ink);
+  background: #fff;
+  font: inherit;
+  outline: none;
+}
+
+input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
+button {
+  height: 50px;
+  border: 0;
+  border-radius: 13px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 12px 25px rgba(37, 99, 235, 0.24);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+.location-status {
+  margin-top: 16px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  color: #475569;
+  background: #f8fafc;
+  text-align: center;
+  font-size: 13px;
+}
+
+@media (max-width: 520px) {
+  .qr-card {
+    padding: 24px 18px;
+    border-radius: 22px;
+  }
+
+  .time-grid {
+    grid-template-columns: 1fr;
+  }
 }

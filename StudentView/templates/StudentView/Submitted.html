@@ -14,37 +14,49 @@
         src="{% static 'StudentView/icit-header.jpeg' %}"
         alt="ICIT Computer Institute"
       />
-      <h2>Attendance Portal</h2>
     </header>
 
-    <div class="container">
-      <h2>
-        {% if action == "IN" %}
-          IN recorded.
-        {% elif action == "OUT" %}
-          OUT recorded.
-        {% elif action == "completed" %}
-          Attendance already completed for today.
-        {% else %}
-          Attendance updated.
-        {% endif %}
+    <main class="result-page">
+      <section class="result-card">
+        <div class="success-icon">✓</div>
+        <p class="eyebrow">Attendance status</p>
+        <h1>
+          {% if action == "IN" %}
+            IN recorded
+          {% elif action == "OUT" %}
+            OUT recorded
+          {% elif action == "completed" %}
+            Already completed
+          {% else %}
+            Attendance updated
+          {% endif %}
+        </h1>
         {% if attendance_status == "On time" or status == "On time" %}
-          On time.
+          <span class="badge on-time">On time</span>
         {% elif attendance_status == "Late" or status == "Late" %}
-          Late.
+          <span class="badge late">Late</span>
         {% endif %}
-      </h2>
-      {% if profile %}
-        <p>{{ profile.name }} - Batch {{ profile.batch_time }} to {{ profile.batch_end }}</p>
-      {% endif %}
-      {% if attendance %}
-        <p>IN: {{ attendance.check_in|date:"M d, Y h:i A"|default:"-" }}</p>
-        <p>OUT: {{ attendance.check_out|date:"M d, Y h:i A"|default:"-" }}</p>
-        <p>Total time: {{ attendance.total_time }}</p>
-      {% endif %}
-      <br />
-      <h2>You may close this page.</h2>
-    </div>
+
+        {% if profile %}
+          <div class="person">
+            <div class="person-avatar">{{ profile.name|slice:":1" }}</div>
+            <div>
+              <strong>{{ profile.name }}</strong>
+              <span>Batch {{ profile.batch_time }} - {{ profile.batch_end }}</span>
+            </div>
+          </div>
+        {% endif %}
+
+        {% if attendance %}
+          <div class="time-grid">
+            <div><span>IN time</span><strong>{{ attendance.check_in|date:"h:i A"|default:"-" }}</strong></div>
+            <div><span>OUT time</span><strong>{{ attendance.check_out|date:"h:i A"|default:"-" }}</strong></div>
+            <div class="total"><span>Total time</span><strong>{{ attendance.total_time }}</strong></div>
+          </div>
+        {% endif %}
+        <p class="close-note">You may close this page.</p>
+      </section>
+    </main>
 
     <footer class="footer">
       <p>&copy; QR Attendance System 2023 - Team Hokage</p>

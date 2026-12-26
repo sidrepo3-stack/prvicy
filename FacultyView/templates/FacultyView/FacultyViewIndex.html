@@ -12,75 +12,68 @@
     />
   </head>
   <body>
-    <header>
-      <div class="college-brand">
-        <img
-          src="{% static 'FacultyView/icit-logo-4k.png' %}"
-          alt="ICIT Computer Institute"
-          class="college-logo"
-        />
-      </div>
+    <header class="topbar">
+      <img src="{% static 'FacultyView/icit-logo-4k.png' %}" alt="ICIT Computer Institute" class="college-logo" />
     </header>
-    <main>
-      <div class="marked-list">
-        <h2>Present Count : {{ students|length }}</h2>
-        <h3 class="present-list">Present Students</h3>
-
-        <form class="attendance-form" method="POST">
-          <ul class="student-list">
-            {% csrf_token %} {% for student in students %}
-            <li class="student">
-              <label class="student-label">
-                <span class="student-name">
-                  {{student.s_roll}} - {{ student.s_fname }} {{student.s_lname}}
-                </span>
-                <button
-                  type="submit"
-                  name="student_id"
-                  value="{{student.s_roll}}"
-                  class="delete-button"
-                >
-                  <i class="fas fa-trash-alt"></i>
-                </button>
-              </label>
-            </li>
-            {% endfor %}
-          </ul>
-        </form>
-        <h3 class="present-list">QR Attendance Today</h3>
-        <a href="{% url 'export_attendance' %}"><button type="button">Download Excel</button></a>
-        <ul class="student-list">
-          {% for attendance in qr_attendance %}
-          <li class="student">
-            <span class="student-name">
-              {{ attendance.profile.name }} - Batch {{ attendance.profile.batch_time }} to {{ attendance.profile.batch_end }}
-              - IN {{ attendance.check_in|date:"h:i A"|default:"-" }}
-              - OUT {{ attendance.check_out|date:"h:i A"|default:"-" }}
-              - Total {{ attendance.total_time }}
-              - {{ attendance.status }}
-            </span>
-          </li>
-          {% empty %}
-          <li class="student">No QR attendance yet.</li>
-          {% endfor %}
-        </ul>
-        <a href="{% url 'add_manually' %}"><button>+ Add Manually</button></a>
-        <a href="/"><button>✔ Submit</button></a>
-      </div>
-      <div class="attendance-container">
-        <div class="attendance-card">
-          <h2>
-            Scan the QR Code to Mark Attendance
-          </h2>
-          <img
-            src="{% url 'attendance_qr' %}"
-            alt="QR Code"
-            width="280"
-            height="280"
-          />
-          <p class="hint">Please scan the QR code to mark your attendance.</p>
+    <main class="dashboard">
+      <section class="qr-panel">
+        <div class="qr-heading">
+          <p class="eyebrow">Live attendance</p>
+          <h1>Scan to mark attendance</h1>
+          <p>Students can register once, then use the QR for IN/OUT scans.</p>
         </div>
-      </div>
+        <div class="qr-frame">
+          <img src="{% url 'attendance_qr' %}" alt="QR Attendance Code" />
+        </div>
+        <p class="hint"><span class="live-dot"></span> QR is active</p>
+      </section>
+
+      <section class="records-panel">
+        <div class="records-header">
+          <div>
+            <p class="eyebrow">Today's overview</p>
+            <h2>Attendance records</h2>
+          </div>
+          <a class="export-button" href="{% url 'export_attendance' %}">Download Excel</a>
+        </div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <span>Manual present</span>
+            <strong>{{ students|length }}</strong>
+          </div>
+          <div class="stat-card">
+            <span>QR records</span>
+            <strong>{{ qr_attendance|length }}</strong>
+          </div>
+        </div>
+
+        <h3>QR Attendance Today</h3>
+        <div class="record-list">
+          {% for attendance in qr_attendance %}
+          <article class="record">
+            <div class="avatar">{{ attendance.profile.name|slice:":1" }}</div>
+            <div class="record-main">
+              <strong>{{ attendance.profile.name }}</strong>
+              <span>Batch {{ attendance.profile.batch_time }} - {{ attendance.profile.batch_end }}</span>
+            </div>
+            <div class="record-times">
+              <span><b>IN</b> {{ attendance.check_in|date:"h:i A"|default:"-" }}</span>
+              <span><b>OUT</b> {{ attendance.check_out|date:"h:i A"|default:"-" }}</span>
+            </div>
+            <div class="record-total">{{ attendance.total_time }}</div>
+            <span class="status {{ attendance.status|lower|slugify }}">{{ attendance.status }}</span>
+          </article>
+          {% empty %}
+          <div class="empty">No QR attendance yet.</div>
+          {% endfor %}
+        </div>
+
+        <div class="action-row">
+          <a class="secondary-button" href="{% url 'add_manually' %}">+ Add Manually</a>
+          <a class="secondary-button" href="/">Submit</a>
+        </div>
+      </section>
     </main>
     <footer>
       <p>&copy; QR Attendance System 2023 - Team Hokage</p>
