@@ -47,6 +47,23 @@
             {% endfor %}
           </ul>
         </form>
+        <h3 class="present-list">QR Attendance Today</h3>
+        <a href="{% url 'export_attendance' %}"><button type="button">Download Excel</button></a>
+        <ul class="student-list">
+          {% for attendance in qr_attendance %}
+          <li class="student">
+            <span class="student-name">
+              {{ attendance.profile.name }} - Batch {{ attendance.profile.batch_time }} to {{ attendance.profile.batch_end }}
+              - IN {{ attendance.check_in|date:"h:i A"|default:"-" }}
+              - OUT {{ attendance.check_out|date:"h:i A"|default:"-" }}
+              - Total {{ attendance.total_time }}
+              - {{ attendance.status }}
+            </span>
+          </li>
+          {% empty %}
+          <li class="student">No QR attendance yet.</li>
+          {% endfor %}
+        </ul>
         <a href="{% url 'add_manually' %}"><button>+ Add Manually</button></a>
         <a href="/"><button>✔ Submit</button></a>
       </div>

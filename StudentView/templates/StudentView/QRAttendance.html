@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QR Attendance</title>
+  </head>
+  <body>
+    <h1>QR Attendance</h1>
+
+    {% if location_error %}<p role="alert">{{ location_error }}</p>{% endif %}
+    {% if registration_error %}<p role="alert">{{ registration_error }}</p>{% endif %}
+
+    {% if recognized %}
+      <p>Welcome, {{ profile.name }}. Your location is being checked...</p>
+    {% else %}
+      <p>First-time scan: enter your details.</p>
+    {% endif %}
+
+    <form id="attendance-form" method="POST" action="{% url 'qr_attendance' %}">
+      {% csrf_token %}
+      <input type="hidden" name="latitude" id="latitude" />
+      <input type="hidden" name="longitude" id="longitude" />
+      {% if not recognized %}
+        <label>Name
+          <input type="text" name="name" maxlength="100" required />
+        </label>
+        <label>Batch start time
+          <input type="time" name="batch_time" required />
+        </label>
+        <label>Batch end time
+          <input type="time" name="batch_end" required />
+        </label>
+      {% endif %}
+      <button id="submit-button" type="submit" disabled>
+        {% if recognized %}Scan Attendance (IN/OUT){% else %}Register &amp; Mark IN{% endif %}
+      </button>
+    </form>
+    <p id="location-status">Getting location...</p>
+
+    <script>
+      const form = document.getElementById("attendance-form");
+      const submitButton = document.getElementById("submit-button");
+      const locationStatus = document.getElementById("location-status");
+      let submitted = false;
+
+      if (!navigator.geolocation) {
+        locationStatus.textContent = "Location services are not supported by this browser.";
+      } else {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            document.getElementById("latitude").value = position.coords.latitude;
+            document.getElementById("longitude").value = position.coords.longitude;
+            submitButton.disabled = false;
+            locationStatus.textContent = "Location received.";
+            {% if recognized %}
+            if (!submitted) {
+              submitted = true;
+              form.requestSubmit(submitButton);
+            }
+            {% endif %}
+          },
+          () => {
+            locationStatus.textContent = "Please allow location access to mark attendance.";
+          },
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+        );
+      }
+    </script>
+  </body>
+</html>

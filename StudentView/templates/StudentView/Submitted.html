@@ -14,7 +14,30 @@
     </header>
 
     <div class="container">
-      <h2>Attendance submitted successfully.</h2>
+      <h2>
+        {% if action == "IN" %}
+          IN recorded.
+        {% elif action == "OUT" %}
+          OUT recorded.
+        {% elif action == "completed" %}
+          Attendance already completed for today.
+        {% else %}
+          Attendance updated.
+        {% endif %}
+        {% if attendance_status == "On time" or status == "On time" %}
+          On time.
+        {% elif attendance_status == "Late" or status == "Late" %}
+          Late.
+        {% endif %}
+      </h2>
+      {% if profile %}
+        <p>{{ profile.name }} - Batch {{ profile.batch_time }} to {{ profile.batch_end }}</p>
+      {% endif %}
+      {% if attendance %}
+        <p>IN: {{ attendance.check_in|date:"M d, Y h:i A"|default:"-" }}</p>
+        <p>OUT: {{ attendance.check_out|date:"M d, Y h:i A"|default:"-" }}</p>
+        <p>Total time: {{ attendance.total_time }}</p>
+      {% endif %}
       <br />
       <h2>You may close this page.</h2>
     </div>

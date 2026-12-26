@@ -54,6 +54,11 @@ CSRF_TRUSTED_ORIGINS = [
     if origin.strip()
 ]
 
+# QR attendance location: defaults can be overridden with environment variables.
+QR_ATTENDANCE_LATITUDE = float(os.getenv("QR_ATTENDANCE_LATITUDE", "19.148822"))
+QR_ATTENDANCE_LONGITUDE = float(os.getenv("QR_ATTENDANCE_LONGITUDE", "72.931125"))
+QR_ATTENDANCE_RADIUS_METERS = float(os.getenv("QR_ATTENDANCE_RADIUS_METERS", "50"))
+
 
 # Application definition
 
