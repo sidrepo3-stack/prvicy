@@ -1,6 +1,8 @@
 from datetime import datetime
 import math
 import uuid
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 
 from django.conf import settings
 from django.shortcuts import redirect, render
@@ -74,20 +76,25 @@ def qr_attendance(request):
             name = request.POST.get("name", "").strip()
             batch_time = request.POST.get("batch_time", "").strip()
             batch_end = request.POST.get("batch_end", "").strip()
-            if not name or not batch_time or not batch_end:
+            email = request.POST.get("email", "").strip()
+            student_phone = request.POST.get("student_phone", "").strip()
+            parent_phone = request.POST.get("parent_phone", "").strip()
+            joining_date_value = request.POST.get("joining_date", "").strip()
+            if not all([name, batch_time, batch_end, email, student_phone, parent_phone, joining_date_value]):
                 return render(
                     request,
                     "StudentView/QRAttendance.html",
-                    {"recognized": False, "registration_error": "Name, batch start time, and batch end time are required."},
+                    {"recognized": False, "registration_error": "Name, email, student phone, parent phone, joining date, batch start time, and batch end time are required."},
                 )
             try:
                 start = datetime.strptime(batch_time, "%H:%M")
                 end = datetime.strptime(batch_end, "%H:%M")
+                joining_date = datetime.strptime(joining_date_value, "%Y-%m-%d").date()
             except ValueError:
                 return render(
                     request,
                     "StudentView/QRAttendance.html",
-                    {"recognized": False, "registration_error": "Enter valid batch start and end times."},
+                    {"recognized": False, "registration_error": "Enter valid batch times and joining date."},
                 )
             if end <= start:
                 return render(
@@ -95,10 +102,29 @@ def qr_attendance(request):
                     "StudentView/QRAttendance.html",
                     {"recognized": False, "registration_error": "Batch end time must be after start time."},
                 )
+            try:
+                validate_email(email)
+            except ValidationError:
+                return render(
+                    request,
+                    "StudentView/QRAttendance.html",
+                    {"recognized": False, "registration_error": "Enter a valid email address."},
+                )
+            phone_digits = "".join(character for character in student_phone + parent_phone if character.isdigit())
+            if len(phone_digits) < 14 or any(not (character.isdigit() or character in "+- ()") for character in student_phone + parent_phone):
+                return render(
+                    request,
+                    "StudentView/QRAttendance.html",
+                    {"recognized": False, "registration_error": "Enter valid student and parent phone numbers."},
+                )
             profile = DeviceProfile.objects.create(
                 name=name,
                 batch_time=batch_time,
                 batch_end=batch_end,
+                email=email,
+                student_phone=student_phone,
+                parent_phone=parent_phone,
+                joining_date=joining_date,
                 device_token=uuid.uuid4(),
             )
 

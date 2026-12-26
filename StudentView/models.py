@@ -7,6 +7,10 @@ class DeviceProfile(models.Model):
     name = models.CharField(max_length=100)
     batch_time = models.CharField(max_length=5)
     batch_end = models.CharField(max_length=5, default="17:00")
+    email = models.EmailField(max_length=254, blank=True, default="")
+    student_phone = models.CharField(max_length=20, blank=True, default="")
+    parent_phone = models.CharField(max_length=20, blank=True, default="")
+    joining_date = models.DateField(null=True, blank=True)
     device_token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
 
     def __str__(self):
