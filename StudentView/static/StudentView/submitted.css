@@ -31,6 +31,15 @@ body {
   text-align: center;
 }
 
+.header-image {
+  display: block;
+  width: min(760px, 92%);
+  max-height: 180px;
+  object-fit: contain;
+  margin: 0 auto 12px;
+  background: #fff;
+}
+
 .footer {
   background-color: #0350a1;
   color: #fff;
