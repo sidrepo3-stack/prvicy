@@ -10,6 +10,10 @@ services:
         value: 3.13.7
       - key: DJANGO_DEBUG
         value: "False"
+      - key: TIME_ZONE
+        value: "Asia/Kolkata"
+      - key: TZ
+        value: "Asia/Kolkata"
       - key: DJANGO_SECRET_KEY
         generateValue: true
       - key: DATABASE_URL
