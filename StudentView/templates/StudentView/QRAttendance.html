@@ -57,6 +57,139 @@
             <label for="joining-date">Joining date
               <input id="joining-date" type="date" name="joining_date" required />
             </label>
+            <label for="course-name">Course name
+              <select id="course-name" name="course_name" required>
+                <option value="">Select a course</option>
+                <option value="MS Office">MS Office</option>
+                <option value="Advance Excel">Advance Excel</option>
+                <option value="Tally Prime">Tally Prime</option>
+                <option value="Advance Tally">Advance Tally</option>
+                <option value="GST Tally">GST Tally</option>
+                <option value="ICOP Specialist">ICOP Specialist</option>
+                <option value="V Model">V Model</option>
+                <option value="Custom">Custom</option>
+              </select>
+            </label>
+            <label for="custom-course" id="custom-course-label" hidden>Custom course name
+              <input id="custom-course" type="text" name="course_custom" maxlength="100" placeholder="Enter course name" />
+            </label>
+            <div class="time-grid">
+              <label for="batch-start">Batch start time
+                <input id="batch-start" type="time" name="batch_time" required />
+              </label>
+              <label for="batch-end">Batch end time
+                <input id="batch-end" type="time" name="batch_end" required />
+              </label>
+            </div>
+          {% endif %}
+          <button id="submit-button" type="submit" disabled>
+            {% if recognized %}Scan Attendance (IN/OUT){% else %}Register &amp; Mark IN{% endif %}
+          </button>
+        </form>
+        <div class="location-status" id="location-status">Getting location...</div>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("attendance-form");
+      const submitButton = document.getElementById("submit-button");
+      const locationStatus = document.getElementById("location-status");
+      const courseSelect = document.getElementById("course-name");
+      const customCourseLabel = document.getElementById("custom-course-label");
+      const customCourseInput = document.getElementById("custom-course");
+      if (courseSelect) {
+        courseSelect.addEventListener("change", () => {
+          const isCustom = courseSelect.value === "Custom";
+          customCourseLabel.hidden = !isCustom;
+          customCourseInput.required = isCustom;
+        });
+      }
+      let submitted = false;
+
+      if (!navigator.geolocation) {
+        locationStatus.textContent = "Location services are not supported by this browser.";
+      } else {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            document.getElementById("latitude").value = position.coords.latitude;
+            document.getElementById("longitude").value = position.coords.longitude;
+            submitButton.disabled = false;
+            locationStatus.textContent = "Location received.";
+            {% if recognized %}
+            if (!submitted) {
+              submitted = true;
+              form.requestSubmit(submitButton);
+            }
+            {% endif %}
+          },
+          () => {
+            locationStatus.textContent = "Please allow location access to mark attendance.";
+          },
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+        );
+      }
+    </script>
+  </body>
+</html>
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QR Attendance</title>
+    <link rel="stylesheet" href="{% static 'StudentView/Index_Style.css' %}" />
+  </head>
+  <body>
+    <main class="qr-page">
+      <section class="qr-card">
+        <div class="brand">
+          <span class="brand-mark">QR</span>
+          <div>
+            <h1>Attendance</h1>
+            <p>Secure check-in portal</p>
+          </div>
+        </div>
+
+        {% if location_error %}<p class="alert" role="alert">{{ location_error }}</p>{% endif %}
+        {% if registration_error %}<p class="alert" role="alert">{{ registration_error }}</p>{% endif %}
+
+        {% if recognized %}
+          <div class="welcome">
+            <p class="eyebrow">Welcome back</p>
+            <h2>{{ profile.name }}</h2>
+            <p>Your attendance action will be recorded automatically after location verification.</p>
+          </div>
+        {% else %}
+          <div class="intro">
+            <p class="eyebrow">First-time registration</p>
+            <h2>Tell us about your batch</h2>
+            <p>Complete the details below, then allow location access.</p>
+          </div>
+        {% endif %}
+
+        <form id="attendance-form" method="POST" action="{% url 'qr_attendance' %}">
+          {% csrf_token %}
+          <input type="hidden" name="latitude" id="latitude" />
+          <input type="hidden" name="longitude" id="longitude" />
+          {% if not recognized %}
+            <label for="student-name">Name
+              <input id="student-name" type="text" name="name" maxlength="100" placeholder="Enter your full name" required />
+            </label>
+            <label for="email">Email address
+              <input id="email" type="email" name="email" maxlength="254" placeholder="student@example.com" required />
+            </label>
+            <div class="time-grid">
+              <label for="student-phone">Student phone
+                <input id="student-phone" type="tel" name="student_phone" maxlength="20" placeholder="Student phone number" required />
+              </label>
+              <label for="parent-phone">Parent phone
+                <input id="parent-phone" type="tel" name="parent_phone" maxlength="20" placeholder="Parent phone number" required />
+              </label>
+            </div>
+            <label for="joining-date">Joining date
+              <input id="joining-date" type="date" name="joining_date" required />
+            </label>
             <div class="time-grid">
               <label for="batch-start">Batch start time
                 <input id="batch-start" type="time" name="batch_time" required />
