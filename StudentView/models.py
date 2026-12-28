@@ -4,6 +4,17 @@ import uuid
 
 
 class DeviceProfile(models.Model):
+    COURSE_CHOICES = (
+        ("MS Office", "MS Office"),
+        ("Advance Excel", "Advance Excel"),
+        ("Tally Prime", "Tally Prime"),
+        ("Advance Tally", "Advance Tally"),
+        ("GST Tally", "GST Tally"),
+        ("ICOP Specialist", "ICOP Specialist"),
+        ("V Model", "V Model"),
+        ("Custom", "Custom"),
+    )
+
     name = models.CharField(max_length=100)
     batch_time = models.CharField(max_length=5)
     batch_end = models.CharField(max_length=5, default="17:00")
@@ -11,6 +22,8 @@ class DeviceProfile(models.Model):
     student_phone = models.CharField(max_length=20, blank=True, default="")
     parent_phone = models.CharField(max_length=20, blank=True, default="")
     joining_date = models.DateField(null=True, blank=True)
+    course_name = models.CharField(max_length=100, blank=True, default="")
+    course_custom = models.CharField(max_length=100, blank=True, default="")
     device_token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
 
     def __str__(self):
