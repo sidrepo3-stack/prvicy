@@ -34,7 +34,10 @@
             <p class="eyebrow">Today's overview</p>
             <h2>Attendance records</h2>
           </div>
-          <a class="export-button" href="{% url 'export_attendance' %}">Download Excel</a>
+          <form method="get" action="{% url 'export_attendance' %}" class="export-form">
+            <input type="month" name="month" value="{{ current_month }}" aria-label="Attendance month" required>
+            <button class="export-button" type="submit">Download Monthly Excel</button>
+          </form>
         </div>
 
         <div class="stats">

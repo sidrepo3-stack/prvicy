@@ -122,6 +122,21 @@ body {
   gap: 16px;
 }
 
+.export-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.export-form input[type="month"] {
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #0f172a;
+}
+
 .export-button,
 .secondary-button {
   display: inline-flex;
@@ -134,6 +149,8 @@ body {
   background: var(--blue);
   text-decoration: none;
   font-weight: 800;
+  border: 0;
+  cursor: pointer;
 }
 
 .stats {
