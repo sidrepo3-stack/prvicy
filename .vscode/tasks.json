@@ -123,6 +123,846 @@
 			],
 			"isBackground": false,
 			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit project",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"-c",
+				"user.name=Copilot",
+				"-c",
+				"user.email=223556219+Copilot@users.noreply.github.com",
+				"commit",
+				"-m",
+				"Prepare QR attendance system for deployment"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Push project",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"push",
+				"-u",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Fetch remote",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"fetch",
+				"origin"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Merge remote project",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"merge",
+				"--allow-unrelated-histories",
+				"-X",
+				"ours",
+				"origin/main",
+				"-m",
+				"Merge existing repository files"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Configure merge identity",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"config",
+				"user.name",
+				"sidrepo3-stack"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Configure merge email",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"config",
+				"user.email",
+				"223556219+Copilot@users.noreply.github.com"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Merge remote project retry",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"merge",
+				"--allow-unrelated-histories",
+				"-X",
+				"ours",
+				"origin/main",
+				"-m",
+				"Merge existing repository files"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Push merged project",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"push",
+				"-u",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit free plan",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"add",
+				"render.yaml"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit free plan 2",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"commit",
+				"-m",
+				"Configure Render free plan"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Push free plan",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"push",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Copy ICIT logo",
+			"type": "shell",
+			"command": "Copy-Item",
+			"args": [
+				"C:\\Users\\User\\Downloads\\icit logo.jfif",
+				"C:\\Users\\User\\Documents\\QR-Attendance-System-main\\FacultyView\\static\\FacultyView\\icit-logo.jfif",
+				"-Force"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Check ICIT branding",
+			"type": "shell",
+			"command": "C:\\Users\\User\\Documents\\QR-Attendance-System-main\\.venv\\Scripts\\python.exe",
+			"args": [
+				"manage.py",
+				"check"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Stage ICIT branding",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"add",
+				"FacultyView/templates/FacultyView/FacultyViewIndex.html",
+				"FacultyView/static/FacultyView/Index_Style.css",
+				"FacultyView/static/FacultyView/icit-logo.jfif",
+				"StudentView/templates/StudentView/StudentViewIndex.html",
+				"StudentView/static/StudentView/Index_Style.css"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit ICIT branding",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"commit",
+				"-m",
+				"Update header branding with ICIT logo"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Push ICIT branding",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"push",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Check header sizing",
+			"type": "shell",
+			"command": "C:\\Users\\User\\Documents\\QR-Attendance-System-main\\.venv\\Scripts\\python.exe",
+			"args": [
+				"manage.py",
+				"check"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Stage header sizing",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"add",
+				"FacultyView/static/FacultyView/Index_Style.css",
+				"StudentView/static/StudentView/Index_Style.css"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit header sizing",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"commit",
+				"-m",
+				"Resize ICIT logo in headers"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Push header sizing",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"push",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit smaller header logo",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"add",
+				"FacultyView/static/FacultyView/Index_Style.css",
+				"StudentView/static/StudentView/Index_Style.css"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit compact logo retry",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"commit",
+				"-m",
+				"Make ICIT header logo compact"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Push compact logo",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"push",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit viewport header fix",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"add",
+				"FacultyView/static/FacultyView/Index_Style.css",
+				"StudentView/static/StudentView/Index_Style.css"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit viewport fix retry",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"commit",
+				"-m",
+				"Fix header viewport overflow"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Push viewport fix",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"push",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit exact viewport header",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"add",
+				"FacultyView/static/FacultyView/Index_Style.css",
+				"StudentView/static/StudentView/Index_Style.css"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit exact viewport retry",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"commit",
+				"-m",
+				"Use exact viewport width for headers"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Push exact viewport header",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"push",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit left aligned header logo",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"add",
+				"FacultyView/static/FacultyView/Index_Style.css",
+				"StudentView/static/StudentView/Index_Style.css"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit left aligned retry",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"commit",
+				"-m",
+				"Align header logo to the left"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Push left aligned header logo",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"push",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit mobile layout",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"add",
+				"FacultyView/static/FacultyView/Index_Style.css"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit mobile layout retry",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"commit",
+				"-m",
+				"Make faculty layout responsive"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Push mobile layout",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"push",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Check logo banner",
+			"type": "shell",
+			"command": "C:\\Users\\User\\Documents\\QR-Attendance-System-main\\.venv\\Scripts\\python.exe",
+			"args": [
+				"manage.py",
+				"check"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Stage logo banner",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"add",
+				"FacultyView/templates/FacultyView/FacultyViewIndex.html",
+				"FacultyView/static/FacultyView/Index_Style.css",
+				"StudentView/templates/StudentView/StudentViewIndex.html",
+				"StudentView/static/StudentView/Index_Style.css"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit logo banner",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"commit",
+				"-m",
+				"Replace blue header area with ICIT logo"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Push logo banner",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"push",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Inspect ICIT source",
+			"type": "shell",
+			"command": "C:\\Users\\User\\Documents\\QR-Attendance-System-main\\.venv\\Scripts\\python.exe",
+			"args": [
+				"-c",
+				"from PIL import Image; p=r'C:\\Users\\User\\Downloads\\icit logo.jfif'; im=Image.open(p); print(im.format, im.size, im.mode)"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Inspect ICIT source retry",
+			"type": "shell",
+			"command": "C:\\Users\\User\\Documents\\QR-Attendance-System-main\\.venv\\Scripts\\python.exe",
+			"args": [
+				"-c",
+				"from PIL import Image; p='C:/Users/User/Downloads/icit logo.jfif'; im=Image.open(p); print(im.format, im.size, im.mode)"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Enhance ICIT logo",
+			"type": "shell",
+			"command": "C:\\Users\\User\\Documents\\QR-Attendance-System-main\\.venv\\Scripts\\python.exe",
+			"args": [
+				"enhance_logo.py"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Stage 4K logo",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"add",
+				"FacultyView/templates/FacultyView/FacultyViewIndex.html",
+				"StudentView/templates/StudentView/StudentViewIndex.html",
+				"FacultyView/static/FacultyView/icit-logo-4k.png"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit 4K logo",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"commit",
+				"-m",
+				"Add enhanced 4K ICIT logo"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Push 4K logo",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"push",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Check QR heading",
+			"type": "shell",
+			"command": "C:\\Users\\User\\Documents\\QR-Attendance-System-main\\.venv\\Scripts\\python.exe",
+			"args": [
+				"manage.py",
+				"check"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit QR heading",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"add",
+				"FacultyView/templates/FacultyView/FacultyViewIndex.html"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit QR heading retry",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"commit",
+				"-m",
+				"Shorten QR attendance instructions"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Push QR heading",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"push",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Validate admin manual route",
+			"type": "shell",
+			"command": "C:\\Users\\User\\Documents\\QR-Attendance-System-main\\.venv\\Scripts\\python.exe",
+			"args": [
+				"manage.py",
+				"check"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Stage admin manual protection",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"add",
+				"FacultyView/views.py",
+				"FacultyView/templates/FacultyView/FacultyViewIndex.html"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit admin manual protection",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"commit",
+				"-m",
+				"Restrict manual attendance to superusers"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Push admin manual protection",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"push",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Validate undo manual restriction",
+			"type": "shell",
+			"command": "C:\\Users\\User\\Documents\\QR-Attendance-System-main\\.venv\\Scripts\\python.exe",
+			"args": [
+				"manage.py",
+				"check"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Stage undo",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"add",
+				"FacultyView/views.py",
+				"FacultyView/templates/FacultyView/FacultyViewIndex.html"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Commit undo",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"commit",
+				"-m",
+				"Restore public manual attendance"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "QR Attendance: Push undo",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"push",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Commit and push timezone change",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"add",
+				"QR_Attendance_System/settings.py",
+				"FacultyView/views.py",
+				"FacultyView/templates/FacultyView/FacultyViewIndex.html",
+				"FacultyView/static/FacultyView/Index_Style.css",
+				";",
+				"git",
+				"commit",
+				"-m",
+				"\"Set India timezone and monthly attendance export\"",
+				"-m",
+				"\"Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\"",
+				";",
+				"git",
+				"push",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Push timezone export changes",
+			"type": "shell",
+			"command": "powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"git add QR_Attendance_System/settings.py FacultyView/views.py FacultyView/templates/FacultyView/FacultyViewIndex.html FacultyView/static/FacultyView/Index_Style.css; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git commit -m 'Set India timezone and monthly attendance export' -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>'; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git push origin main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Push timezone and export changes",
+			"type": "shell",
+			"command": "powershell.exe",
+			"args": [
+				"-NoProfile",
+				"-Command",
+				"git add QR_Attendance_System/settings.py FacultyView/views.py FacultyView/templates/FacultyView/FacultyViewIndex.html FacultyView/static/FacultyView/Index_Style.css; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; $trailer = 'Co-authored-by: Copilot ' + [char]60 + '223556219+Copilot@users.noreply.github.com' + [char]62; git commit -m 'Set India timezone and monthly attendance export' -m $trailer; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git push origin main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Stage timezone and export changes",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"add",
+				"QR_Attendance_System/settings.py",
+				"FacultyView/views.py",
+				"FacultyView/templates/FacultyView/FacultyViewIndex.html",
+				"FacultyView/static/FacultyView/Index_Style.css"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Commit timezone and export changes",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"commit",
+				"-F",
+				"C:\\Users\\User\\.copilot\\session-state\\d90348eb-5f6f-4ebf-bbdb-72e3db7002aa\\files\\commit-message.txt"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Push timezone and export changes to GitHub",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"push",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Stage timezone environment fix",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"add",
+				"QR_Attendance_System/settings.py",
+				"render.yaml"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Commit timezone environment fix",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"commit",
+				"-F",
+				"C:\\Users\\User\\.copilot\\session-state\\d90348eb-5f6f-4ebf-bbdb-72e3db7002aa\\files\\render-timezone-commit.txt"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Push timezone environment fix",
+			"type": "shell",
+			"command": "git",
+			"args": [
+				"push",
+				"origin",
+				"main"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify configured timezone",
+			"type": "shell",
+			"command": "python",
+			"args": [
+				"manage.py",
+				"shell",
+				"-c",
+				"from django.conf import settings; from django.utils import timezone; print(settings.TIME_ZONE); print(timezone.localtime(timezone.now()))"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify timezone in virtual environment",
+			"type": "shell",
+			"command": "C:\\Users\\User\\Documents\\QR-Attendance-System-main\\.venv\\Scripts\\python.exe",
+			"args": [
+				"manage.py",
+				"shell",
+				"-c",
+				"from django.conf import settings; from django.utils import timezone; print(settings.TIME_ZONE); print(timezone.localtime(timezone.now()))"
+			],
+			"isBackground": false,
+			"problemMatcher": []
 		}
 	]
 }

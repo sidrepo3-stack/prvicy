@@ -1,6 +1,10 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.http import HttpResponseRedirect
 from django.urls import reverse
+from django.conf import settings
+from django.utils.http import url_has_allowed_host_and_scheme
+from functools import wraps
+from urllib.parse import urlencode
 from .models import Student
 import qrcode
 import os
@@ -17,6 +21,61 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from StudentView.models import DeviceProfile
+
+
+def faculty_login_required(view_func):
+    @wraps(view_func)
+    def wrapped(request, *args, **kwargs):
+        if not request.session.get("faculty_authenticated"):
+            login_url = reverse("faculty_login")
+            return redirect(f"{login_url}?{urlencode({'next': request.get_full_path()})}")
+        return view_func(request, *args, **kwargs)
+
+    return wrapped
+
+
+def faculty_login(request):
+    if request.session.get("faculty_authenticated"):
+        next_url = request.GET.get("next") or "/"
+        if not url_has_allowed_host_and_scheme(
+            next_url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
+            next_url = "/"
+        return redirect(next_url)
+
+    error = None
+    if request.method == "POST":
+        username = request.POST.get("username", "")
+        password = request.POST.get("password", "")
+        if (
+            username == settings.FACULTY_LOGIN_USERNAME
+            and password == settings.FACULTY_LOGIN_PASSWORD
+        ):
+            request.session["faculty_authenticated"] = True
+            request.session["faculty_username"] = username
+            next_url = request.POST.get("next") or "/"
+            if not url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                next_url = "/"
+            return redirect(next_url)
+        error = "Invalid username or password."
+
+    return render(
+        request,
+        "FacultyView/Login.html",
+        {"error": error, "next": request.GET.get("next") or request.POST.get("next", "")},
+    )
+
+
+def faculty_logout(request):
+    request.session.pop("faculty_authenticated", None)
+    request.session.pop("faculty_username", None)
+    return redirect("faculty_login")
 
 
 def qrgenerator(request):
@@ -40,6 +99,7 @@ def attendance_qr(request):
     return HttpResponse(output.getvalue(), content_type="image/png")
 
 
+@faculty_login_required
 def faculty_view(request):
     if request.method == "POST":
         if "attendance_id" in request.POST:
@@ -64,6 +124,7 @@ def faculty_view(request):
         )
 
 
+@faculty_login_required
 def add_manually(request):
     students = Student.objects.all().order_by("s_roll")
     if request.method == "POST" and "remove_student" in request.POST:
@@ -139,6 +200,7 @@ def add_manually(request):
     )
 
 
+@faculty_login_required
 def export_attendance_excel(request):
     month_value = request.GET.get("month", "").strip()
     try:
@@ -156,18 +218,61 @@ def export_attendance_excel(request):
     sheet.title = f"Attendance {report_month.strftime('%B %Y')}"[:31]
 
     fixed_headers = ["Name", "Email", "Student Phone", "Parent Phone"]
-    date_headers = [str(day) for day in range(1, days_in_month + 1)]
-    sheet.append(fixed_headers + date_headers + ["Present", "Absent"])
+    date_start_column = 5
+    present_column = date_start_column + days_in_month * 2
+    absent_column = present_column + 1
+
+    first_row = fixed_headers.copy()
+    for day in range(1, days_in_month + 1):
+        first_row.extend([date(year, month, day).strftime("%d-%m-%Y"), ""])
+    first_row.extend(["Present", "Absent"])
+    sheet.append(first_row)
+
+    second_row = ["", "", "", ""]
+    for _day in range(1, days_in_month + 1):
+        second_row.extend(["IN", "OUT"])
+    second_row.extend(["", ""])
+    sheet.append(second_row)
+
+    for column in range(1, 5):
+        sheet.merge_cells(
+            start_row=1,
+            start_column=column,
+            end_row=2,
+            end_column=column,
+        )
+    for day in range(1, days_in_month + 1):
+        start_column = date_start_column + (day - 1) * 2
+        sheet.merge_cells(
+            start_row=1,
+            start_column=start_column,
+            end_row=1,
+            end_column=start_column + 1,
+        )
+    sheet.merge_cells(
+        start_row=1,
+        start_column=present_column,
+        end_row=2,
+        end_column=present_column,
+    )
+    sheet.merge_cells(
+        start_row=1,
+        start_column=absent_column,
+        end_row=2,
+        end_column=absent_column,
+    )
 
     header_fill = PatternFill("solid", fgColor="1F4E78")
     header_font = Font(color="FFFFFF", bold=True)
     thin_gray = Side(style="thin", color="D9E2F3")
-    for cell in sheet[1]:
-        cell.fill = header_fill
-        cell.font = header_font
-        cell.alignment = Alignment(horizontal="center", vertical="center")
-        cell.border = Border(bottom=thin_gray)
+    for row in (sheet[1], sheet[2]):
+        for cell in row:
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+            cell.border = Border(bottom=thin_gray)
     sheet.row_dimensions[1].height = 24
+    sheet.row_dimensions[2].height = 20
 
     month_end = date(year, month, days_in_month)
     profiles = DeviceProfile.objects.filter(
@@ -175,13 +280,13 @@ def export_attendance_excel(request):
     ) | DeviceProfile.objects.filter(joining_date__lte=month_end)
     profiles = profiles.distinct().order_by("name")
 
-    attendance_dates = Attendance.objects.filter(
+    attendance_records = Attendance.objects.filter(
         date__year=year,
         date__month=month,
-    ).values_list("profile_id", "date")
-    present_by_profile = {}
-    for profile_id, attendance_date in attendance_dates:
-        present_by_profile.setdefault(profile_id, set()).add(attendance_date)
+    ).select_related("profile")
+    attendance_by_profile = {}
+    for attendance in attendance_records:
+        attendance_by_profile.setdefault(attendance.profile_id, {})[attendance.date] = attendance
 
     present_fill = PatternFill("solid", fgColor="C6EFCE")
     present_font = Font(color="006100", bold=True)
@@ -199,26 +304,31 @@ def export_attendance_excel(request):
         absent_count = 0
         for day in range(1, days_in_month + 1):
             attendance_date = date(year, month, day)
+            attendance = attendance_by_profile.get(profile.id, {}).get(attendance_date)
             if joining_date and attendance_date < joining_date:
-                value = ""
+                in_value = ""
+                out_value = ""
             elif attendance_date > today:
-                value = ""
-            elif attendance_date in present_by_profile.get(profile.id, set()):
-                value = "P"
+                in_value = ""
+                out_value = ""
+            elif attendance:
+                in_value = timezone.localtime(attendance.check_in).strftime("%I:%M %p") if attendance.check_in else "-"
+                out_value = timezone.localtime(attendance.check_out).strftime("%I:%M %p") if attendance.check_out else "-"
                 present_count += 1
             else:
-                value = "A"
+                in_value = "A"
+                out_value = "A"
                 absent_count += 1
-            row.append(value)
+            row.extend([in_value, out_value])
         row.extend([present_count, absent_count])
         sheet.append(row)
 
-    for row_number in range(2, sheet.max_row + 1):
+    for row_number in range(3, sheet.max_row + 1):
         sheet.cell(row=row_number, column=1).alignment = Alignment(vertical="center")
-        for column in range(5, 5 + days_in_month):
+        for column in range(date_start_column, present_column):
             cell = sheet.cell(row=row_number, column=column)
             cell.alignment = Alignment(horizontal="center", vertical="center")
-            if cell.value == "P":
+            if cell.value not in ("", "A") and cell.value != "-":
                 cell.fill = present_fill
                 cell.font = present_font
             elif cell.value == "A":
@@ -226,21 +336,21 @@ def export_attendance_excel(request):
                 cell.font = absent_font
             else:
                 cell.fill = future_fill
-        sheet.cell(row=row_number, column=5 + days_in_month).fill = present_fill
-        sheet.cell(row=row_number, column=6 + days_in_month).fill = absent_fill
+        sheet.cell(row=row_number, column=present_column).fill = present_fill
+        sheet.cell(row=row_number, column=absent_column).fill = absent_fill
         for column in range(1, sheet.max_column + 1):
             sheet.cell(row=row_number, column=column).border = Border(bottom=thin_gray, right=thin_gray)
 
-    sheet.freeze_panes = "E2"
-    sheet.auto_filter.ref = f"A1:{get_column_letter(sheet.max_column)}{sheet.max_row}"
+    sheet.freeze_panes = "E3"
+    sheet.auto_filter.ref = f"A2:{get_column_letter(sheet.max_column)}{sheet.max_row}"
     sheet.column_dimensions["A"].width = 24
     sheet.column_dimensions["B"].width = 28
     sheet.column_dimensions["C"].width = 18
     sheet.column_dimensions["D"].width = 18
-    for column in range(5, 5 + days_in_month):
-        sheet.column_dimensions[get_column_letter(column)].width = 4
-    sheet.column_dimensions[get_column_letter(5 + days_in_month)].width = 10
-    sheet.column_dimensions[get_column_letter(6 + days_in_month)].width = 10
+    for column in range(date_start_column, present_column):
+        sheet.column_dimensions[get_column_letter(column)].width = 11
+    sheet.column_dimensions[get_column_letter(present_column)].width = 10
+    sheet.column_dimensions[get_column_letter(absent_column)].width = 10
     sheet.sheet_view.showGridLines = False
 
     response = HttpResponse(

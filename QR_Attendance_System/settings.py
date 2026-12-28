@@ -59,6 +59,10 @@ QR_ATTENDANCE_LATITUDE = float(os.getenv("QR_ATTENDANCE_LATITUDE", "19.148822"))
 QR_ATTENDANCE_LONGITUDE = float(os.getenv("QR_ATTENDANCE_LONGITUDE", "72.931125"))
 QR_ATTENDANCE_RADIUS_METERS = float(os.getenv("QR_ATTENDANCE_RADIUS_METERS", "50"))
 
+# Faculty dashboard login. Environment variables can override these defaults.
+FACULTY_LOGIN_USERNAME = os.getenv("FACULTY_LOGIN_USERNAME", "icit@8080")
+FACULTY_LOGIN_PASSWORD = os.getenv("FACULTY_LOGIN_PASSWORD", "8080")
+
 
 # Application definition
 

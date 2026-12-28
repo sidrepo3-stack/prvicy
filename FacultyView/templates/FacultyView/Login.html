@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Login</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #eef3f8; font-family: Arial, sans-serif; }
+      form { width: min(360px, calc(100% - 40px)); padding: 32px; background: white; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.12); }
+      h1 { margin-top: 0; color: #1f4e78; }
+      label { display: block; margin-top: 16px; font-weight: bold; }
+      input { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 11px; border: 1px solid #bbb; border-radius: 6px; }
+      button { width: 100%; margin-top: 22px; padding: 12px; border: 0; border-radius: 6px; background: #1f4e78; color: white; font-weight: bold; cursor: pointer; }
+      .error { color: #9c0006; background: #ffc7ce; padding: 10px; border-radius: 6px; }
+    </style>
+  </head>
+  <body>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <h1>Faculty Login</h1>
+      {% if error %}<p class="error">{{ error }}</p>{% endif %}
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" required autofocus>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Login</button>
+    </form>
+  </body>
+</html>
