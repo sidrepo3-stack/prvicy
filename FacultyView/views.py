@@ -219,18 +219,18 @@ def export_attendance_excel(request):
 
     fixed_headers = ["Name", "Email", "Student Phone", "Parent Phone"]
     date_start_column = 5
-    present_column = date_start_column + days_in_month * 2
+    present_column = date_start_column + days_in_month * 3
     absent_column = present_column + 1
 
     first_row = fixed_headers.copy()
     for day in range(1, days_in_month + 1):
-        first_row.extend([date(year, month, day).strftime("%d-%m-%Y"), ""])
+        first_row.extend([date(year, month, day).strftime("%d-%m-%Y"), "", ""])
     first_row.extend(["Present", "Absent"])
     sheet.append(first_row)
 
     second_row = ["", "", "", ""]
     for _day in range(1, days_in_month + 1):
-        second_row.extend(["IN", "OUT"])
+        second_row.extend(["P", "IN", "OUT"])
     second_row.extend(["", ""])
     sheet.append(second_row)
 
@@ -242,12 +242,12 @@ def export_attendance_excel(request):
             end_column=column,
         )
     for day in range(1, days_in_month + 1):
-        start_column = date_start_column + (day - 1) * 2
+        start_column = date_start_column + (day - 1) * 3
         sheet.merge_cells(
             start_row=1,
             start_column=start_column,
             end_row=1,
-            end_column=start_column + 1,
+            end_column=start_column + 2,
         )
     sheet.merge_cells(
         start_row=1,
@@ -306,20 +306,24 @@ def export_attendance_excel(request):
             attendance_date = date(year, month, day)
             attendance = attendance_by_profile.get(profile.id, {}).get(attendance_date)
             if joining_date and attendance_date < joining_date:
+                present_value = ""
                 in_value = ""
                 out_value = ""
             elif attendance_date > today:
+                present_value = ""
                 in_value = ""
                 out_value = ""
             elif attendance:
+                present_value = "P"
                 in_value = timezone.localtime(attendance.check_in).strftime("%I:%M %p") if attendance.check_in else "-"
                 out_value = timezone.localtime(attendance.check_out).strftime("%I:%M %p") if attendance.check_out else "-"
                 present_count += 1
             else:
+                present_value = "A"
                 in_value = "A"
                 out_value = "A"
                 absent_count += 1
-            row.extend([in_value, out_value])
+            row.extend([present_value, in_value, out_value])
         row.extend([present_count, absent_count])
         sheet.append(row)
 
@@ -328,7 +332,10 @@ def export_attendance_excel(request):
         for column in range(date_start_column, present_column):
             cell = sheet.cell(row=row_number, column=column)
             cell.alignment = Alignment(horizontal="center", vertical="center")
-            if cell.value not in ("", "A") and cell.value != "-":
+            if cell.value == "P":
+                cell.fill = present_fill
+                cell.font = present_font
+            elif cell.value not in ("", "A", "-"):
                 cell.fill = present_fill
                 cell.font = present_font
             elif cell.value == "A":
