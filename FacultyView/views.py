@@ -213,71 +213,125 @@ def export_attendance_excel(request):
     days_in_month = monthrange(year, month)[1]
     today = timezone.localdate()
 
-    def format_time(value):
-        if not value:
-            return "-"
-        if timezone.is_naive(value):
-            value = timezone.make_aware(value)
-        return timezone.localtime(value).strftime("%I:%M %p")
-
     def course_display(profile):
         name = (profile.course_name or "").strip()
         if name == "Custom":
             return (profile.course_custom or "").strip() or "Custom"
-        return name or "-"
+        return name or ""
 
     def current_course_display(profile):
         name = (profile.current_course or "").strip()
         if name == "Custom":
             return (profile.current_course_custom or "").strip() or "Custom"
-        return name or "-"
+        return name or ""
 
     workbook = Workbook()
-    attendance_sheet = workbook.active
-    attendance_sheet.title = "P and A"
+    ws = workbook.active
+    ws.title = "DAILY ATTENDENCE"
 
-    fixed_headers = ["Name", "Email", "Student Phone", "Parent Phone", "Course Name", "Current Course", "Joining Date", "Batch Timing"]
+    fixed_headers = [
+        "SR.NO",
+        "BATCH TIME",
+        "STUDENTS NAME",
+        "SELF NUMBER",
+        "PARENTS NUMBER",
+        "EMAIL ID",
+        "DOB",
+        "COURSES",
+        "RUNNING COURSE",
+        "JOINING DATE",
+        "END DATE",
+    ]
+    spacer_cols = 2  # L, M empty like sample
     fixed_count = len(fixed_headers)
 
-    # Title row
-    title = f"Attendance Report — {report_month.strftime('%B %Y')}"
-    attendance_sheet.append([title] + [""] * (fixed_count - 1 + days_in_month + 2))
-    attendance_sheet.merge_cells(start_row=1, start_column=1, end_row=1, end_column=fixed_count + days_in_month + 2)
-    title_cell = attendance_sheet.cell(row=1, column=1)
-    title_cell.font = Font(color="FFFFFF", bold=True, size=14)
-    title_cell.fill = PatternFill("solid", fgColor="0F172A")
+    title = f"STUDENTS ATTENDENCE REPORT {report_month.strftime('%B %Y').upper()}"
+    total_cols = fixed_count + spacer_cols + days_in_month
+    ws.append([title] + [""] * (total_cols - 1))
+    ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=fixed_count)
+    title_cell = ws.cell(row=1, column=1)
+    title_cell.font = Font(name="Algerian", size=28, bold=True)
     title_cell.alignment = Alignment(horizontal="center", vertical="center")
-    attendance_sheet.row_dimensions[1].height = 28
+    ws.row_dimensions[1].height = 45
 
-    # Header row
-    header_row = fixed_headers + [date(year, month, day).strftime("%d-%m-%Y") for day in range(1, days_in_month + 1)] + ["Present", "Absent"]
-    attendance_sheet.append(header_row)
+    header_row = fixed_headers + [""] * spacer_cols + [date(year, month, day) for day in range(1, days_in_month + 1)]
+    ws.append(header_row)
+
+    ws.append([""] * total_cols)  # spacer row (row 3) like sample
 
     month_end = date(year, month, days_in_month)
-    profiles = DeviceProfile.objects.filter(joining_date__isnull=True) | DeviceProfile.objects.filter(joining_date__lte=month_end)
-    profiles = profiles.distinct().order_by("name")
+    profiles = list(
+        (DeviceProfile.objects.filter(joining_date__isnull=True) | DeviceProfile.objects.filter(joining_date__lte=month_end))
+        .distinct()
+        .order_by("batch_time", "name")
+    )
 
     attendance_records = Attendance.objects.filter(date__year=year, date__month=month).select_related("profile")
     attendance_by_profile = {}
     for attendance in attendance_records:
         attendance_by_profile.setdefault(attendance.profile_id, {})[attendance.date] = attendance
 
+    header_fill = PatternFill("solid", fgColor="404040")
+    header_font = Font(name="Calisto MT", color="FFFFFF", bold=True, size=12)
+    batch_font = Font(name="Calisto MT", bold=True, size=12)
+    data_font = Font(name="Calisto MT", bold=True, size=11)
+    center = Alignment(horizontal="center", vertical="center", wrap_text=True)
+    left = Alignment(horizontal="left", vertical="center")
+    thin = Side(style="thin", color="999999")
+    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+
+    # Style header row 2
+    for col in range(1, total_cols + 1):
+        cell = ws.cell(row=2, column=col)
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.alignment = center
+        cell.border = border
+        if col > fixed_count + spacer_cols:
+            cell.number_format = "d-mmm"
+    ws.row_dimensions[2].height = 28
+
+    # Style spacer row 3
+    for col in range(1, total_cols + 1):
+        cell = ws.cell(row=3, column=col)
+        cell.border = border
+        cell.alignment = center
+    ws.row_dimensions[3].height = 10
+
+    sr = 1
+    current_batch = None
     for profile in profiles:
         joining_date = profile.joining_date
         if joining_date and joining_date > month_end:
             continue
+
+        batch_label = f"{profile.batch_time} TO {profile.batch_end}".strip()
+        if batch_label != current_batch:
+            current_batch = batch_label
+            batch_row = ["", batch_label] + [""] * (total_cols - 2)
+            ws.append(batch_row)
+            r = ws.max_row
+            for col in range(1, total_cols + 1):
+                cell = ws.cell(row=r, column=col)
+                cell.border = border
+                cell.alignment = center
+                cell.font = batch_font
+            ws.row_dimensions[r].height = 20
+
         row = [
+            sr,
+            "",  # batch time shown in group row like sample
             profile.name,
-            profile.email,
-            profile.student_phone,
-            profile.parent_phone,
+            profile.student_phone or "",
+            profile.parent_phone or "",
+            profile.email or "",
+            "",  # DOB not stored
             course_display(profile),
             current_course_display(profile),
-            joining_date.strftime("%d-%m-%Y") if joining_date else "-",
-            f"{profile.batch_time} - {profile.batch_end}",
-        ]
-        present_count = 0
-        absent_count = 0
+            joining_date.strftime("%d-%m-%Y") if joining_date else "",
+            "",  # END DATE not stored
+        ] + [""] * spacer_cols
+
         for day in range(1, days_in_month + 1):
             attendance_date = date(year, month, day)
             attendance = attendance_by_profile.get(profile.id, {}).get(attendance_date)
@@ -287,171 +341,51 @@ def export_attendance_excel(request):
                 value = ""
             elif attendance:
                 value = "P"
-                present_count += 1
             else:
                 value = "A"
-                absent_count += 1
             row.append(value)
-        row.extend([present_count, absent_count])
-        attendance_sheet.append(row)
 
-    header_fill = PatternFill("solid", fgColor="1E3A8A")
-    header_font = Font(color="FFFFFF", bold=True, size=11)
-    present_fill = PatternFill("solid", fgColor="DCFCE7")
-    present_font = Font(color="166534", bold=True)
-    absent_fill = PatternFill("solid", fgColor="FEE2E2")
-    absent_font = Font(color="991B1B", bold=True)
-    future_fill = PatternFill("solid", fgColor="F1F5F9")
-    alt_row_fill = PatternFill("solid", fgColor="F8FAFC")
-    thin_border = Border(
-        left=Side(style="thin", color="CBD5E1"),
-        right=Side(style="thin", color="CBD5E1"),
-        top=Side(style="thin", color="CBD5E1"),
-        bottom=Side(style="thin", color="CBD5E1"),
-    )
-
-    # Style header row (row 2)
-    for cell in attendance_sheet[2]:
-        cell.fill = header_fill
-        cell.font = header_font
-        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-        cell.border = thin_border
-    attendance_sheet.row_dimensions[2].height = 22
-
-    # Style data rows
-    for row_number in range(3, attendance_sheet.max_row + 1):
-        is_alt = (row_number % 2) == 0
-        for column in range(1, attendance_sheet.max_column + 1):
-            cell = attendance_sheet.cell(row=row_number, column=column)
-            cell.border = thin_border
-            if column <= fixed_count:
-                cell.alignment = Alignment(vertical="center")
-                if is_alt:
-                    cell.fill = alt_row_fill
-            elif column <= fixed_count + days_in_month:
-                cell.alignment = Alignment(horizontal="center", vertical="center")
-                if cell.value == "P":
-                    cell.fill = present_fill
-                    cell.font = present_font
-                elif cell.value == "A":
-                    cell.fill = absent_fill
-                    cell.font = absent_font
-                else:
-                    cell.fill = future_fill
+        ws.append(row)
+        r = ws.max_row
+        for col in range(1, total_cols + 1):
+            cell = ws.cell(row=r, column=col)
+            cell.border = border
+            cell.font = data_font
+            if col in (1, 2, 4, 5, 7, 10, 11):
+                cell.alignment = center
+            elif col in (3, 6, 8, 9):
+                cell.alignment = left
             else:
-                cell.alignment = Alignment(horizontal="center", vertical="center")
-                if column == fixed_count + days_in_month + 1:
-                    cell.fill = present_fill
-                    cell.font = Font(color="166534", bold=True)
-                else:
-                    cell.fill = absent_fill
-                    cell.font = Font(color="991B1B", bold=True)
-        attendance_sheet.row_dimensions[row_number].height = 18
+                cell.alignment = center
+            if col == 10 and joining_date:
+                cell.number_format = "dd-mm-yyyy"
+        ws.row_dimensions[r].height = 18
+        sr += 1
 
-    attendance_sheet.freeze_panes = "I3"
-    attendance_sheet.auto_filter.ref = f"A2:{get_column_letter(attendance_sheet.max_column)}{attendance_sheet.max_row}"
-    attendance_sheet.column_dimensions["A"].width = 24
-    attendance_sheet.column_dimensions["B"].width = 28
-    attendance_sheet.column_dimensions["C"].width = 16
-    attendance_sheet.column_dimensions["D"].width = 16
-    attendance_sheet.column_dimensions["E"].width = 18
-    attendance_sheet.column_dimensions["F"].width = 18
-    attendance_sheet.column_dimensions["G"].width = 14
-    attendance_sheet.column_dimensions["H"].width = 16
-    for column in range(fixed_count + 1, fixed_count + 1 + days_in_month):
-        attendance_sheet.column_dimensions[get_column_letter(column)].width = 11
-    attendance_sheet.column_dimensions[get_column_letter(fixed_count + 1 + days_in_month)].width = 10
-    attendance_sheet.column_dimensions[get_column_letter(fixed_count + 2 + days_in_month)].width = 10
-    attendance_sheet.sheet_view.showGridLines = False
+    # Column widths to match sample feel
+    widths = {
+        "A": 8,
+        "B": 16,
+        "C": 32,
+        "D": 16,
+        "E": 16,
+        "F": 30,
+        "G": 14,
+        "H": 26,
+        "I": 24,
+        "J": 14,
+        "K": 14,
+        "L": 4,
+        "M": 4,
+    }
+    for col_letter, width in widths.items():
+        ws.column_dimensions[col_letter].width = width
+    for col in range(fixed_count + spacer_cols + 1, total_cols + 1):
+        ws.column_dimensions[get_column_letter(col)].width = 6.5
 
-    # IN OUT Times sheet
-    times_sheet = workbook.create_sheet("IN OUT Times")
-    times_title = f"IN/OUT Times — {report_month.strftime('%B %Y')}"
-    times_sheet.append([times_title] + [""] * (fixed_count - 1 + days_in_month * 2))
-    times_sheet.merge_cells(start_row=1, start_column=1, end_row=1, end_column=fixed_count + days_in_month * 2)
-    t_title = times_sheet.cell(row=1, column=1)
-    t_title.font = Font(color="FFFFFF", bold=True, size=14)
-    t_title.fill = PatternFill("solid", fgColor="0F172A")
-    t_title.alignment = Alignment(horizontal="center", vertical="center")
-    times_sheet.row_dimensions[1].height = 28
-
-    times_sheet.append(fixed_headers + [""] * (days_in_month * 2))
-    # Merge fixed header cells vertically across row 2-3
-    for col in range(1, fixed_count + 1):
-        times_sheet.merge_cells(start_row=2, start_column=col, end_row=3, end_column=col)
-
-    # Day headers row 2
-    for day in range(1, days_in_month + 1):
-        col_start = fixed_count + 1 + (day - 1) * 2
-        cell = times_sheet.cell(2, col_start, date(year, month, day).strftime("%d-%m-%Y"))
-        cell.alignment = Alignment(horizontal="center", vertical="center")
-        times_sheet.merge_cells(start_row=2, start_column=col_start, end_row=2, end_column=col_start + 1)
-
-    # IN/OUT subheaders row 3
-    sub = [""] * fixed_count
-    for _ in range(days_in_month):
-        sub.extend(["IN", "OUT"])
-    times_sheet.append(sub)
-
-    for profile in profiles:
-        joining_date = profile.joining_date
-        if joining_date and joining_date > month_end:
-            continue
-        row = [
-            profile.name,
-            profile.email,
-            profile.student_phone,
-            profile.parent_phone,
-            course_display(profile),
-            current_course_display(profile),
-            joining_date.strftime("%d-%m-%Y") if joining_date else "-",
-            f"{profile.batch_time} - {profile.batch_end}",
-        ]
-        for day in range(1, days_in_month + 1):
-            attendance_date = date(year, month, day)
-            attendance = attendance_by_profile.get(profile.id, {}).get(attendance_date)
-            if attendance:
-                row.extend([format_time(attendance.check_in), format_time(attendance.check_out)])
-            else:
-                row.extend(["-", "-"])
-        times_sheet.append(row)
-
-    # Style times sheet headers
-    for row_idx in (2, 3):
-        for cell in times_sheet[row_idx]:
-            cell.fill = header_fill
-            cell.font = header_font
-            cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-            cell.border = thin_border
-    times_sheet.row_dimensions[2].height = 20
-    times_sheet.row_dimensions[3].height = 18
-
-    # Style times data rows
-    for row_number in range(4, times_sheet.max_row + 1):
-        is_alt = (row_number % 2) == 0
-        for column in range(1, times_sheet.max_column + 1):
-            cell = times_sheet.cell(row=row_number, column=column)
-            cell.border = thin_border
-            cell.alignment = Alignment(horizontal="center", vertical="center") if column > fixed_count else Alignment(vertical="center")
-            if is_alt and column <= fixed_count:
-                cell.fill = alt_row_fill
-            elif is_alt and column > fixed_count:
-                cell.fill = PatternFill("solid", fgColor="FAFAFA")
-        times_sheet.row_dimensions[row_number].height = 18
-
-    times_sheet.freeze_panes = "I4"
-    times_sheet.column_dimensions["A"].width = 24
-    times_sheet.column_dimensions["B"].width = 28
-    times_sheet.column_dimensions["C"].width = 16
-    times_sheet.column_dimensions["D"].width = 16
-    times_sheet.column_dimensions["E"].width = 18
-    times_sheet.column_dimensions["F"].width = 18
-    times_sheet.column_dimensions["G"].width = 14
-    times_sheet.column_dimensions["H"].width = 16
-    for column in range(fixed_count + 1, fixed_count + 1 + days_in_month * 2):
-        times_sheet.column_dimensions[get_column_letter(column)].width = 11
-    times_sheet.sheet_view.showGridLines = False
-    times_sheet.auto_filter.ref = f"A3:{get_column_letter(times_sheet.max_column)}{times_sheet.max_row}"
+    ws.freeze_panes = "N4"
+    ws.sheet_view.showGridLines = False
+    ws.auto_filter.ref = f"A2:{get_column_letter(total_cols)}{max(ws.max_row, 2)}"
 
     response = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     response["Content-Disposition"] = f'attachment; filename="attendance-{report_month.strftime("%Y-%m")}.xlsx"'
