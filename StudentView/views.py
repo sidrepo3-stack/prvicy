@@ -80,6 +80,8 @@ def qr_attendance(request):
             student_phone = request.POST.get("student_phone", "").strip()
             parent_phone = request.POST.get("parent_phone", "").strip()
             joining_date_value = request.POST.get("joining_date", "").strip()
+            current_course_value = request.POST.get("current_course", "").strip()
+            current_course_custom_value = request.POST.get("current_course_custom", "").strip()
             if not all([name, batch_time, batch_end, email, student_phone, parent_phone, joining_date_value]):
                 return render(
                     request,
@@ -125,8 +127,18 @@ def qr_attendance(request):
                 student_phone=student_phone,
                 parent_phone=parent_phone,
                 joining_date=joining_date,
+                current_course=current_course_value,
+                current_course_custom=current_course_custom_value,
                 device_token=uuid.uuid4(),
             )
+        else:
+            current_course_value = request.POST.get("current_course", "").strip()
+            current_course_custom_value = request.POST.get("current_course_custom", "").strip()
+            if current_course_value:
+                profile.current_course = current_course_value
+            if current_course_custom_value:
+                profile.current_course_custom = current_course_custom_value
+            profile.save(update_fields=["current_course", "current_course_custom"])
 
         today = timezone.localdate()
         now = timezone.now()

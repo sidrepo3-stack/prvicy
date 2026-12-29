@@ -325,23 +325,43 @@
           </p>
         {% endif %}
 
-        {% if recognized %}
-          <div class="welcome">
-            <span class="eyebrow">Welcome back</span>
-            <h2>{{ profile.name }}</h2>
-            <p>Your attendance will be recorded automatically after location verification.</p>
-          </div>
-        {% else %}
-          <div class="section-header">
-            <span class="eyebrow">First-time registration</span>
-            <h2>Tell us about your batch</h2>
-            <p>Complete your details, then allow location access to register and mark IN.</p>
-          </div>
+        <form id="attendance-form" method="POST" action="{% url 'qr_attendance' %}">
+          {% csrf_token %}
+          <input type="hidden" name="latitude" id="latitude" />
+          <input type="hidden" name="longitude" id="longitude" />
 
-          <form id="attendance-form" method="POST" action="{% url 'qr_attendance' %}">
-            {% csrf_token %}
-            <input type="hidden" name="latitude" id="latitude" />
-            <input type="hidden" name="longitude" id="longitude" />
+          <!-- Current Course (shown on every scan) -->
+          <label>
+            <i class="fa-solid fa-book"></i>Current Course
+            <select id="current-course" name="current_course" required>
+              <option value="">Select current course</option>
+              <option value="MS Office" {% if profile and profile.current_course == "MS Office" %}selected{% endif %}>MS Office</option>
+              <option value="Adv Excel" {% if profile and profile.current_course == "Adv Excel" %}selected{% endif %}>Adv Excel</option>
+              <option value="GST Tally" {% if profile and profile.current_course == "GST Tally" %}selected{% endif %}>GST Tally</option>
+              <option value="Adv. Tally Prime" {% if profile and profile.current_course == "Adv. Tally Prime" %}selected{% endif %}>Adv. Tally Prime</option>
+              <option value="ICOP Specialist" {% if profile and profile.current_course == "ICOP Specialist" %}selected{% endif %}>ICOP Specialist</option>
+              <option value="V Model" {% if profile and profile.current_course == "V Model" %}selected{% endif %}>V Model</option>
+              <option value="Custom" {% if profile and profile.current_course == "Custom" %}selected{% endif %}>Custom</option>
+            </select>
+          </label>
+
+          <label class="custom-entry-hint" id="current-course-custom-label">
+            <i class="fa-solid fa-pen"></i>Enter your course name
+            <input id="current-course-custom" type="text" name="current_course_custom" maxlength="100" placeholder="Type your course name" {% if profile and profile.current_course_custom %}value="{{ profile.current_course_custom }}"{% endif %} />
+          </label>
+
+          {% if recognized %}
+            <div class="welcome">
+              <span class="eyebrow">Welcome back</span>
+              <h2>{{ profile.name }}</h2>
+              <p>Your attendance will be recorded automatically after location verification.</p>
+            </div>
+          {% else %}
+            <div class="section-header">
+              <span class="eyebrow">First-time registration</span>
+              <h2>Tell us about your batch</h2>
+              <p>Complete your details, then allow location access to register and mark IN.</p>
+            </div>
 
             <label>
               <i class="fa-solid fa-user"></i>Name
@@ -374,10 +394,9 @@
               <select id="course-name" name="course_name" required>
                 <option value="">Select a course</option>
                 <option value="MS Office">MS Office</option>
-                <option value="Advance Excel">Advance Excel</option>
-                <option value="Tally Prime">Tally Prime</option>
-                <option value="Advance Tally">Advance Tally</option>
+                <option value="Adv Excel">Adv Excel</option>
                 <option value="GST Tally">GST Tally</option>
+                <option value="Adv. Tally Prime">Adv. Tally Prime</option>
                 <option value="ICOP Specialist">ICOP Specialist</option>
                 <option value="V Model">V Model</option>
                 <option value="Custom">Custom</option>
@@ -399,12 +418,12 @@
                 <input id="batch-end" type="time" name="batch_end" required />
               </label>
             </div>
+          {% endif %}
 
-            <button id="submit-button" type="submit" disabled>
-              <i class="fa-solid fa-user-plus"></i> Register &amp; Mark IN
-            </button>
-          </form>
-        {% endif %}
+          <button id="submit-button" type="submit" disabled>
+            {% if recognized %}<i class="fa-solid fa-qrcode"></i> Scan Attendance (IN/OUT){% else %}<i class="fa-solid fa-user-plus"></i> Register &amp; Mark IN{% endif %}
+          </button>
+        </form>
 
         <div class="location-status" id="location-status">
           <i class="fa-solid fa-location-dot"></i> Getting location&hellip;
@@ -434,6 +453,20 @@
           customCourseLabel.classList.toggle("show", isCustom);
           customCourseInput.required = isCustom;
         });
+      }
+
+      const currentCourseSelect = document.getElementById("current-course");
+      const currentCourseCustomLabel = document.getElementById("current-course-custom-label");
+      const currentCourseCustomInput = document.getElementById("current-course-custom");
+
+      if (currentCourseSelect) {
+        const updateCurrentCustom = () => {
+          const isCustom = currentCourseSelect.value === "Custom";
+          currentCourseCustomLabel.classList.toggle("show", isCustom);
+          currentCourseCustomInput.required = isCustom;
+        };
+        currentCourseSelect.addEventListener("change", updateCurrentCustom);
+        updateCurrentCustom();
       }
 
       if (!navigator.geolocation) {

@@ -6,10 +6,9 @@ import uuid
 class DeviceProfile(models.Model):
     COURSE_CHOICES = (
         ("MS Office", "MS Office"),
-        ("Advance Excel", "Advance Excel"),
-        ("Tally Prime", "Tally Prime"),
-        ("Advance Tally", "Advance Tally"),
+        ("Adv Excel", "Adv Excel"),
         ("GST Tally", "GST Tally"),
+        ("Adv. Tally Prime", "Adv. Tally Prime"),
         ("ICOP Specialist", "ICOP Specialist"),
         ("V Model", "V Model"),
         ("Custom", "Custom"),
@@ -24,6 +23,8 @@ class DeviceProfile(models.Model):
     joining_date = models.DateField(null=True, blank=True)
     course_name = models.CharField(max_length=100, blank=True, default="")
     course_custom = models.CharField(max_length=100, blank=True, default="")
+    current_course = models.CharField(max_length=100, blank=True, default="")
+    current_course_custom = models.CharField(max_length=100, blank=True, default="")
     device_token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
 
     def __str__(self):
