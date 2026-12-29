@@ -236,7 +236,7 @@ def export_attendance_excel(request):
     attendance_sheet = workbook.active
     attendance_sheet.title = "P and A"
 
-    fixed_headers = ["Name", "Email", "Student Phone", "Parent Phone", "Course Name", "Current Course"]
+    fixed_headers = ["Name", "Email", "Student Phone", "Parent Phone", "Course Name", "Current Course", "Joining Date"]
     fixed_count = len(fixed_headers)
 
     # Title row
@@ -273,6 +273,7 @@ def export_attendance_excel(request):
             profile.parent_phone,
             course_display(profile),
             current_course_display(profile),
+            joining_date.strftime("%d-%m-%Y") if joining_date else "-",
         ]
         present_count = 0
         absent_count = 0
@@ -346,7 +347,7 @@ def export_attendance_excel(request):
                     cell.font = Font(color="991B1B", bold=True)
         attendance_sheet.row_dimensions[row_number].height = 18
 
-    attendance_sheet.freeze_panes = "G3"
+    attendance_sheet.freeze_panes = "H3"
     attendance_sheet.auto_filter.ref = f"A2:{get_column_letter(attendance_sheet.max_column)}{attendance_sheet.max_row}"
     attendance_sheet.column_dimensions["A"].width = 24
     attendance_sheet.column_dimensions["B"].width = 28
@@ -354,6 +355,7 @@ def export_attendance_excel(request):
     attendance_sheet.column_dimensions["D"].width = 16
     attendance_sheet.column_dimensions["E"].width = 18
     attendance_sheet.column_dimensions["F"].width = 18
+    attendance_sheet.column_dimensions["G"].width = 14
     for column in range(fixed_count + 1, fixed_count + 1 + days_in_month):
         attendance_sheet.column_dimensions[get_column_letter(column)].width = 11
     attendance_sheet.column_dimensions[get_column_letter(fixed_count + 1 + days_in_month)].width = 10
@@ -400,6 +402,7 @@ def export_attendance_excel(request):
             profile.parent_phone,
             course_display(profile),
             current_course_display(profile),
+            joining_date.strftime("%d-%m-%Y") if joining_date else "-",
         ]
         for day in range(1, days_in_month + 1):
             attendance_date = date(year, month, day)
@@ -433,13 +436,14 @@ def export_attendance_excel(request):
                 cell.fill = PatternFill("solid", fgColor="FAFAFA")
         times_sheet.row_dimensions[row_number].height = 18
 
-    times_sheet.freeze_panes = "G4"
+    times_sheet.freeze_panes = "H4"
     times_sheet.column_dimensions["A"].width = 24
     times_sheet.column_dimensions["B"].width = 28
     times_sheet.column_dimensions["C"].width = 16
     times_sheet.column_dimensions["D"].width = 16
     times_sheet.column_dimensions["E"].width = 18
     times_sheet.column_dimensions["F"].width = 18
+    times_sheet.column_dimensions["G"].width = 14
     for column in range(fixed_count + 1, fixed_count + 1 + days_in_month * 2):
         times_sheet.column_dimensions[get_column_letter(column)].width = 11
     times_sheet.sheet_view.showGridLines = False
