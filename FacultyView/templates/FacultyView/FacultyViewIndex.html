@@ -703,7 +703,9 @@
           </div>
 
           <div class="qr-card">
-            <img src="{% url 'attendance_qr' %}" alt="QR Attendance Code" />
+            <div class="qr-frame">
+              <img src="{% url 'attendance_qr' %}" alt="QR Attendance Code" />
+            </div>
             <div class="qr-hint">Share this QR with students for IN/OUT check-in</div>
             <div class="live-badge">
               <span class="live-dot"></span>
