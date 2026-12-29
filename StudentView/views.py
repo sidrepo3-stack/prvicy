@@ -65,11 +65,16 @@ def qr_attendance(request):
                 {"recognized": profile is not None, "profile": profile, "location_error": "Invalid location received."},
             )
 
-        if _distance_meters(latitude, longitude) > settings.QR_ATTENDANCE_RADIUS_METERS:
+        distance = _distance_meters(latitude, longitude)
+        if distance > settings.QR_ATTENDANCE_RADIUS_METERS:
             return render(
                 request,
                 "StudentView/QRAttendance.html",
-                {"recognized": profile is not None, "profile": profile, "location_error": "You are outside the allowed attendance area."},
+                {
+                    "recognized": profile is not None,
+                    "profile": profile,
+                    "location_error": f"You are outside the allowed attendance area ({distance:.1f}m away, allowed {settings.QR_ATTENDANCE_RADIUS_METERS:.0f}m).",
+                },
             )
 
         if profile is None:
