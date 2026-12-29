@@ -4,107 +4,659 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>College Attendance Portal</title>
-    <link rel="stylesheet" href="{% static 'StudentView/Index_Style.css' %}" />
-  </head>
-  <body class="manual-page">
-    <header class="header">
-      <div class="college-brand">
-        <img
-          src="{% static 'FacultyView/icit-logo-4k.png' %}"
-          alt="ICIT Computer Institute"
-          class="college-logo"
-        />
-      </div>
-    </header>
+    <title>Manual Attendance &bull; QR Attendance</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-    <main class="manual-container">
-      <section class="manual-card">
-        <p class="manual-eyebrow">Manual attendance</p>
-        <h2 class="section-title">Select your name</h2>
-        <p class="manual-subtitle">Choose one student, then submit the attendance record.</p>
+      :root {
+        --primary: #1e3a8a;
+        --primary-dark: #1e40af;
+        --accent: #0ea5e9;
+        --surface: #ffffff;
+        --ink: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --success: #22c55e;
+        --error: #ef4444;
+        --warning: #f59e0b;
+        --radius: 20px;
+        --shadow: 0 24px 60px rgba(15, 23, 42, 0.1);
+        --bg:
+          radial-gradient(circle at 10% 15%, rgba(30, 58, 138, 0.15), transparent 28rem),
+          radial-gradient(circle at 90% 85%, rgba(14, 165, 233, 0.1), transparent 28rem),
+          #f3f4f6;
+      }
+
+      body {
+        min-height: 100vh;
+        font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        display: grid;
+        place-items: center;
+        padding: 24px 16px;
+      }
+
+      .manual-page {
+        width: min(820px, 100%);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .header-band {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 18px 30px;
+        border-radius: var(--radius) var(--radius) 0 0;
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .header-band .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .header-band .mark {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 22px;
+        font-weight: 900;
+        box-shadow: 0 8px 18px rgba(30, 58, 138, 0.3);
+      }
+
+      .header-band h1 {
+        font-size: 20px;
+        font-weight: 900;
+        color: var(--primary);
+        letter-spacing: -0.02em;
+      }
+
+      .header-band p {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .main-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 0 0 var(--radius) var(--radius);
+        padding: 32px 30px;
+        box-shadow: var(--shadow);
+      }
+
+      .messages {
+        margin-bottom: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .message {
+        padding: 12px 16px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        border-left: 4px solid;
+        animation: slideIn 0.3s ease;
+      }
+
+      @keyframes slideIn {
+        from { opacity: 0; transform: translateY(-8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .message.success {
+        background: #dcfce7;
+        color: #166534;
+        border-color: #bbf7d0;
+      }
+
+      .message.error {
+        background: #fee2e2;
+        color: #991b1b;
+        border-color: #fecaca;
+      }
+
+      .section-header {
+        margin-bottom: 24px;
+        text-align: center;
+      }
+
+      .eyebrow {
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--primary);
+        margin-bottom: 6px;
+        display: block;
+      }
+
+      .section-header h2 {
+        font-size: 26px;
+        font-weight: 900;
+        color: var(--ink);
+        letter-spacing: -0.02em;
+        margin-bottom: 6px;
+      }
+
+      .section-header p {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      /* Custom manual entry */
+      .custom-entry {
+        margin-bottom: 30px;
+        border: 1px solid #dbeafe;
+        border-radius: 16px;
+        background: #f0f9ff;
+        overflow: hidden;
+      }
+
+      .custom-entry summary {
+        padding: 16px 20px;
+        color: var(--primary);
+        font-weight: 800;
+        font-size: 15px;
+        cursor: pointer;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: background 0.2s ease;
+      }
+
+      .custom-entry summary:hover {
+        background: #e0f2fe;
+      }
+
+      .custom-entry summary i {
+        font-size: 14px;
+      }
+
+      .custom-entry summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .custom-entry[open] summary {
+        border-bottom: 1px solid #bae6fd;
+        background: #e0f2fe;
+      }
+
+      .custom-form {
+        display: grid;
+        gap: 16px;
+        padding: 20px;
+        border-top: 1px solid #bae6fd;
+      }
+
+      .custom-form label {
+        display: grid;
+        gap: 8px;
+        color: #374151;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .custom-form label i {
+        color: var(--muted);
+        margin-right: 8px;
+      }
+
+      .custom-form input {
+        width: 100%;
+        height: 48px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 0 14px;
+        color: var(--ink);
+        font: inherit;
+        font-size: 14px;
+        background: #fff;
+        outline: none;
+        transition: all 0.2s ease;
+      }
+
+      .custom-form input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.1);
+      }
+
+      .manual-time-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 12px;
+      }
+
+      /* Student list */
+      .student-section {
+        margin-bottom: 30px;
+      }
+
+      .student-list {
+        display: grid;
+        gap: 12px;
+        max-height: 520px;
+        overflow-y: auto;
+        list-style: none;
+        padding: 2px;
+        margin: 0;
+      }
+
+      .student-item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        align-items: stretch;
+      }
+
+      .student-label {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-height: 64px;
+        padding: 14px 18px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: #fafafa;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .student-label:hover {
+        border-color: var(--primary);
+        background: #f8fafc;
+      }
+
+      .student-label input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .radio-box {
+        width: 24px;
+        height: 24px;
+        border: 2px solid #94a3b8;
+        border-radius: 50%;
+        background: #fff;
+        flex: 0 0 24px;
+        transition: all 0.2s ease;
+      }
+
+      .student-label:has(input:checked) {
+        border-color: var(--primary);
+        background: #eff6ff;
+        box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.1);
+      }
+
+      .student-label:has(input:checked) .radio-box {
+        border: 7px solid var(--primary);
+      }
+
+      .student-info {
+        min-width: 0;
+      }
+
+      .student-info strong {
+        display: block;
+        font-size: 15px;
+        color: var(--ink);
+        margin-bottom: 2px;
+      }
+
+      .student-info small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .remove-inline {
+        display: flex;
+        align-items: center;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 16px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+      }
+
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: #fff;
+        box-shadow: 0 8px 18px rgba(30, 58, 138, 0.28);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(30, 58, 138, 0.38);
+      }
+
+      .btn-secondary {
+        background: #f1f5f9;
+        color: var(--ink);
+        border-color: var(--border);
+      }
+
+      .btn-secondary:hover {
+        background: #e2e8f0;
+      }
+
+      .btn-danger {
+        background: #fee2e2;
+        color: var(--error);
+        border-color: #fecaca;
+      }
+
+      .btn-danger:hover {
+        background: #fecaca;
+      }
+
+      .submit-btn {
+        width: 100%;
+        height: 54px;
+        margin-top: 10px;
+        border: 0;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: #fff;
+        font-size: 16px;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 12px 26px rgba(30, 58, 138, 0.3);
+        transition: all 0.2s ease;
+      }
+
+      .submit-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 32px rgba(30, 58, 138, 0.4);
+      }
+
+      .submit-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      /* Remove data section */
+      .remove-section {
+        margin-top: 32px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+      }
+
+      .remove-section h3 {
+        font-size: 18px;
+        font-weight: 900;
+        color: var(--ink);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .remove-section h3 i {
+        color: var(--error);
+      }
+
+      .remove-panels {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .remove-panel {
+        display: grid;
+        gap: 12px;
+        padding: 20px;
+        border: 1px solid #fecaca;
+        border-radius: 16px;
+        background: #fff7f7;
+      }
+
+      .remove-panel h4 {
+        font-size: 14px;
+        font-weight: 800;
+        color: #991b1b;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .remove-panel h4 i {
+        font-size: 12px;
+      }
+
+      .remove-panel label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 4px;
+        display: block;
+      }
+
+      .remove-panel select {
+        width: 100%;
+        height: 46px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 0 12px;
+        color: var(--ink);
+        background: #fff;
+        font-size: 14px;
+        outline: none;
+      }
+
+      .remove-panel select:focus {
+        border-color: var(--primary);
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--muted);
+      }
+
+      .empty-state i {
+        font-size: 48px;
+        margin-bottom: 16px;
+        color: #cbd5e1;
+        display: block;
+      }
+
+      .empty-state h3 {
+        font-size: 18px;
+        font-weight: 900;
+        color: var(--ink);
+        margin-bottom: 6px;
+      }
+
+      .footer {
+        margin-top: 32px;
+        padding: 20px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+        border-top: 1px solid var(--border);
+      }
+
+      @media (max-width: 640px) {
+        .manual-time-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .remove-panels {
+          grid-template-columns: 1fr;
+        }
+
+        .student-item {
+          grid-template-columns: 1fr;
+        }
+
+        .remove-inline {
+          margin-top: 8px;
+        }
+
+        .header-band {
+          padding: 14px 22px;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="manual-page">
+      <header class="header-band">
+        <div class="brand">
+          <div class="mark">QR</div>
+          <div>
+            <h1>Manual Attendance</h1>
+            <p>Select and mark student attendance</p>
+          </div>
+        </div>
+      </header>
+
+      <div class="main-card">
         {% if messages %}
-          {% for message in messages %}
-            <p class="manual-message {{ message.tags }}">{{ message }}</p>
-          {% endfor %}
+          <div class="messages">
+            {% for message in messages %}
+              <div class="message {{ message.tags }}">
+                <i class="fa-solid {% if message.tags == 'success' %}fa-circle-check{% else %}fa-circle-exclamation{% endif %}" style="margin-right:8px;"></i>{{ message }}
+              </div>
+            {% endfor %}
+          </div>
         {% endif %}
         {% if manual_error %}
-          <p class="manual-message error">{{ manual_error }}</p>
+          <div class="messages">
+            <div class="message error">
+              <i class="fa-solid fa-circle-exclamation" style="margin-right:8px;"></i>{{ manual_error }}
+            </div>
+          </div>
         {% endif %}
 
+        <div class="section-header">
+          <span class="eyebrow">Manual Attendance</span>
+          <h2>Select a student</h2>
+          <p>Choose one student from the list, then submit.</p>
+        </div>
+
+        <!-- Custom entry -->
         <details class="custom-entry">
-          <summary>+ Add entry manually</summary>
-          <form class="custom-manual-form" method="POST" action="{% url 'add_manually' %}">
+          <summary><i class="fa-solid fa-user-plus"></i>+ Add entry manually</summary>
+          <form class="custom-form" method="POST" action="{% url 'add_manually' %}">
             {% csrf_token %}
             <input type="hidden" name="manual-entry" value="1" />
+
             <label>
-              Name
+              <i class="fa-solid fa-user"></i>Name
               <input type="text" name="manual_name" maxlength="100" placeholder="Enter student name" required />
             </label>
+
             <div class="manual-time-grid">
               <label>
-                Date
+                <i class="fa-solid fa-calendar"></i>Date
                 <input type="date" name="manual_date" required />
               </label>
               <label>
-                IN time
+                <i class="fa-solid fa-clock"></i>IN time
                 <input type="time" name="manual_in" required />
               </label>
               <label>
-                OUT time
+                <i class="fa-solid fa-clock"></i>OUT time
                 <input type="time" name="manual_out" />
               </label>
             </div>
-            <button type="submit" class="manual-submit">Save manual entry</button>
+
+            <button type="submit" class="btn btn-primary">
+              <i class="fa-solid fa-floppy-disk"></i> Save entry
+            </button>
           </form>
         </details>
 
-        <form
-          class="manual-form"
-          method="POST"
-          action="{% url 'add_manually_post' %}"
-        >
-          {% csrf_token %}
-          <ul class="student-list">
-            {% for student in students %}
-            <li class="manual-student">
-              <div class="manual-student-row">
-              <label class="manual-student-label" for="student-{{ forloop.counter }}">
-                <input
-                  id="student-{{ forloop.counter }}"
-                  type="radio"
-                  name="student-name"
-                  value="{{ student.s_roll }}"
-                  required
-                />
-                <span class="student-radio"></span>
-                <span class="student-info">
-                  <strong>{{ student.s_fname }} {{ student.s_lname }}</strong>
-                  <small>{{ student.s_roll }}</small>
-                </span>
-              </label>
-              <form method="POST" action="{% url 'add_manually' %}" class="inline-remove">
-                {% csrf_token %}
-                <input type="hidden" name="remove_student" value="{{ student.s_roll }}" />
-                <button type="submit" onclick="return confirm('Remove this student?');">Remove</button>
-              </form>
-              </div>
-            </li>
-            {% empty %}
-            <li class="manual-empty">No students are available.</li>
-            {% endfor %}
-          </ul>
-          <button type="submit" class="manual-submit" {% if not students %}disabled{% endif %}>Submit attendance</button>
-        </form>
+        <!-- Student list -->
+        <div class="student-section">
+          <form class="manual-form" method="POST" action="{% url 'add_manually_post' %}">
+            {% csrf_token %}
+            <ul class="student-list">
+              {% for student in students %}
+              <li class="student-item">
+                <div class="student-label">
+                  <input id="student-{{ forloop.counter }}" type="radio" name="student-name" value="{{ student.s_roll }}" required />
+                  <span class="radio-box"></span>
+                  <div class="student-info">
+                    <strong>{{ student.s_fname }} {{ student.s_lname }}</strong>
+                    <small>{{ student.s_roll }} &bull; {{ student.s_branch }} &bull; Year {{ student.s_year }} &bull; {{ student.s_section }}</small>
+                  </div>
+                </div>
+                <div class="remove-inline">
+                  <form method="POST" action="{% url 'add_manually' %}" class="inline-remove" style="display:inline;">
+                    {% csrf_token %}
+                    <input type="hidden" name="remove_student" value="{{ student.s_roll }}" />
+                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Remove this student?');" title="Remove student">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </li>
+              {% empty %}
+              <li class="empty-state">
+                <i class="fa-solid fa-users-slash"></i>
+                <h3>No students available</h3>
+                <p>Add students first to mark manual attendance.</p>
+              </li>
+              {% endfor %}
+            </ul>
 
-        <section class="attendance-remove-section">
-          <p class="manual-eyebrow">Remove data</p>
-          <h3>Choose what to remove</h3>
+            <button type="submit" class="submit-btn" {% if not students %}disabled{% endif %}>
+              <i class="fa-solid fa-check"></i> Mark Attendance
+            </button>
+          </form>
+        </div>
 
+        <!-- Remove data section -->
+        <section class="remove-section">
+          <h3><i class="fa-solid fa-trash"></i> Remove Data</h3>
           <div class="remove-panels">
             <form method="POST" action="{% url 'add_manually' %}" class="remove-panel">
               {% csrf_token %}
-              <h4>Remove student</h4>
+              <h4><i class="fa-solid fa-user-minus"></i> Remove Student</h4>
               <label for="remove-student">Select student</label>
               <select id="remove-student" name="remove_student" required>
                 <option value="">Choose a student</option>
@@ -112,28 +664,32 @@
                 <option value="{{ student.s_roll }}">{{ student.s_fname }} {{ student.s_lname }} ({{ student.s_roll }})</option>
                 {% endfor %}
               </select>
-              <button type="submit" class="remove-button" onclick="return confirm('Remove selected student?');">Remove student</button>
+              <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Remove selected student?');">
+                <i class="fa-solid fa-trash"></i> Remove student
+              </button>
             </form>
 
             <form method="POST" action="{% url 'add_manually' %}" class="remove-panel">
               {% csrf_token %}
-              <h4>Remove attendance record</h4>
-              <label for="remove-attendance">Select manual / QR record</label>
+              <h4><i class="fa-solid fa-clipboard-list"></i> Remove Attendance Record</h4>
+              <label for="remove-attendance">Select record</label>
               <select id="remove-attendance" name="remove_attendance" required>
                 <option value="">Choose a record</option>
                 {% for attendance in attendance_records %}
-                <option value="{{ attendance.id }}">{{ attendance.profile.name }} — {{ attendance.date|date:"M d, Y" }} — IN {{ attendance.check_in|date:"h:i A"|default:"-" }}</option>
+                <option value="{{ attendance.id }}">{{ attendance.profile.name }} &mdash; {{ attendance.date|date:"M d, Y" }} &mdash; IN {{ attendance.check_in|date:"h:i A"|default:"-" }}</option>
                 {% endfor %}
               </select>
-              <button type="submit" class="remove-button" onclick="return confirm('Remove selected attendance record?');">Remove record</button>
+              <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Remove selected attendance record?');">
+                <i class="fa-solid fa-trash"></i> Remove record
+              </button>
             </form>
           </div>
         </section>
-      </section>
-    </main>
+      </div>
 
-    <footer class="footer">
-      <p>&copy; QR Attendance System 2023 - Team Hokage</p>
-    </footer>
+      <footer class="footer">
+        <p>&copy; QR Attendance System &bull; Team Hokage</p>
+      </footer>
+    </div>
   </body>
 </html>

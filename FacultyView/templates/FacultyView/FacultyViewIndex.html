@@ -4,88 +4,777 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>QR Attendance System</title>
-    <link rel="stylesheet" href="{% static 'FacultyView/Index_Style.css' %}" />
+    <title>Faculty Dashboard &bull; QR Attendance</title>
     <link
       rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --primary: #1e3a8a;
+        --primary-dark: #1e40af;
+        --accent: #0ea5e9;
+        --surface: #ffffff;
+        --ink: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --radius: 16px;
+        --shadow: 0 20px 50px rgba(15, 23, 42, 0.1);
+        --bg: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 100%);
+      }
+
+      body {
+        min-height: 100vh;
+        font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+
+      /* Top header */
+      .topbar {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 16px 32px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      }
+
+      .topbar-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-mark {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 22px;
+        font-weight: 900;
+        box-shadow: 0 8px 18px rgba(30, 58, 138, 0.3);
+      }
+
+      .brand h1 {
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--primary);
+        letter-spacing: -0.02em;
+      }
+
+      .brand p {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .user-chip {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 16px;
+        border: 1px solid var(--border);
+        border-radius: 50px;
+        background: #f8fafc;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .user-chip i {
+        color: var(--primary);
+      }
+
+      /* Main layout */
+      .container {
+        max-width: 1200px;
+        margin: 32px auto;
+        padding: 0 20px;
+      }
+
+      .hero {
+        margin-bottom: 30px;
+      }
+
+      .hero h2 {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--ink);
+        letter-spacing: -0.03em;
+        margin-bottom: 6px;
+      }
+
+      .hero p {
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      /* Stats row */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 18px;
+        margin-bottom: 30px;
+      }
+
+      .stat-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.2s ease;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-4px);
+      }
+
+      .stat-card.primary {
+        border-top: 4px solid var(--primary);
+      }
+
+      .stat-card.success {
+        border-top: 4px solid var(--success);
+      }
+
+      .stat-card.warning {
+        border-top: 4px solid var(--warning);
+      }
+
+      .stat-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 10px;
+      }
+
+      .stat-label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .stat-value {
+        font-size: 34px;
+        font-weight: 900;
+        color: var(--ink);
+        line-height: 1;
+      }
+
+      .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 16px;
+        font-size: 20px;
+      }
+
+      .stat-card.primary .stat-icon {
+        background: #dbe7ff;
+        color: var(--primary);
+      }
+
+      .stat-card.success .stat-icon {
+        background: #dcfce7;
+        color: var(--success);
+      }
+
+      .stat-card.warning .stat-icon {
+        background: #fef3c7;
+        color: var(--warning);
+      }
+
+      /* Main grid */
+      .main-grid {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      /* QR Panel */
+      .qr-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 28px;
+        box-shadow: var(--shadow);
+        position: sticky;
+        top: 20px;
+      }
+
+      .panel-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+
+      .panel-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 18px;
+      }
+
+      .panel-title h3 {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--ink);
+        margin-bottom: 2px;
+      }
+
+      .panel-title p {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .qr-card {
+        text-align: center;
+        background: #f8fafc;
+        border: 2px dashed var(--border);
+        border-radius: 20px;
+        padding: 26px;
+        margin-bottom: 20px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .qr-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+      }
+
+      .qr-frame {
+        margin: 0 auto 16px;
+        padding: 14px;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: inset 0 0 0 8px #f1f5f9;
+        display: inline-block;
+      }
+
+      .qr-frame img {
+        width: 220px;
+        max-width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 8px;
+      }
+
+      .qr-hint {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 12px;
+      }
+
+      .live-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 50px;
+        background: #dcfce7;
+        color: #166534;
+        font-size: 12px;
+        font-weight: 800;
+        width: fit-content;
+        margin: 0 auto;
+      }
+
+      .live-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--success);
+        box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.2);
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+      }
+
+      .qr-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: #fff;
+        box-shadow: 0 8px 18px rgba(30, 58, 138, 0.28);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(30, 58, 138, 0.38);
+      }
+
+      .btn-secondary {
+        background: #f1f5f9;
+        color: var(--ink);
+        border-color: var(--border);
+      }
+
+      .btn-secondary:hover {
+        background: #e2e8f0;
+      }
+
+      .btn-danger {
+        background: #fee2e2;
+        color: var(--error);
+        border-color: #fecaca;
+      }
+
+      .btn-danger:hover {
+        background: #fecaca;
+      }
+
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+      }
+
+      .btn-icon-only {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+      }
+
+      /* Records Panel */
+      .records-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 28px;
+        box-shadow: var(--shadow);
+      }
+
+      .records-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .records-left h3 {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--ink);
+        margin-bottom: 2px;
+      }
+
+      .records-left p {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .records-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .export-form {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .export-form input[type="month"] {
+        height: 44px;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #fff;
+        color: var(--ink);
+        font-size: 14px;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+      }
+
+      /* Record list */
+      .record-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .record {
+        display: grid;
+        grid-template-columns: 48px 1fr auto auto auto;
+        gap: 14px;
+        align-items: center;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: #fff;
+        transition: all 0.2s ease;
+      }
+
+      .record:hover {
+        border-color: var(--primary);
+        box-shadow: 0 8px 20px rgba(30, 58, 138, 0.06);
+      }
+
+      .avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-weight: 800;
+        font-size: 16px;
+        text-transform: uppercase;
+      }
+
+      .record-main {
+        min-width: 0;
+      }
+
+      .record-main strong {
+        display: block;
+        font-size: 15px;
+        color: var(--ink);
+        margin-bottom: 2px;
+      }
+
+      .record-main span {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .record-times {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 110px;
+      }
+
+      .time-item {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .time-item b {
+        color: var(--ink);
+        font-size: 13px;
+      }
+
+      .record-total {
+        font-weight: 800;
+        font-size: 14px;
+        color: var(--ink);
+        min-width: 70px;
+        text-align: right;
+      }
+
+      .status-badge {
+        padding: 6px 12px;
+        border-radius: 50px;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        min-width: fit-content;
+      }
+
+      .status-badge.on-time {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .status-badge.late {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .record-actions {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--muted);
+      }
+
+      .empty-state i {
+        font-size: 48px;
+        margin-bottom: 16px;
+        color: #cbd5e1;
+        display: block;
+      }
+
+      .empty-state h3 {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--ink);
+        margin-bottom: 6px;
+      }
+
+      .empty-state p {
+        font-size: 14px;
+      }
+
+      footer {
+        margin-top: 40px;
+        padding: 20px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+        border-top: 1px solid var(--border);
+      }
+
+      /* Responsive */
+      @media (max-width: 900px) {
+        .main-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .qr-panel {
+          position: static;
+        }
+
+        .records-header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .records-actions {
+          width: 100%;
+          justify-content: space-between;
+        }
+
+        .export-form {
+          flex-wrap: wrap;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .record {
+          grid-template-columns: 44px 1fr;
+          gap: 10px;
+        }
+
+        .record-times,
+        .record-total,
+        .record-actions {
+          grid-column: 2;
+          grid-row: 3;
+          text-align: right;
+        }
+
+        .record-total {
+          text-align: right;
+        }
+
+        .status-badge {
+          grid-column: 2;
+          grid-row: 2;
+          text-align: right;
+        }
+      }
+    </style>
   </head>
   <body>
-    <header class="topbar">
-      <img src="{% static 'FacultyView/icit-logo-4k.png' %}" alt="ICIT Computer Institute" class="college-logo" />
-    </header>
-    <main class="dashboard">
-      <section class="qr-panel">
-        <div class="qr-heading">
-          <p class="eyebrow">Live attendance</p>
-          <h1>Scan to mark attendance</h1>
-          <p>Students can register once, then use the QR for IN/OUT scans.</p>
-        </div>
-        <div class="qr-frame">
-          <img src="{% url 'attendance_qr' %}" alt="QR Attendance Code" />
-        </div>
-        <p class="hint"><span class="live-dot"></span> QR is active</p>
-      </section>
-
-      <section class="records-panel">
-        <div class="records-header">
+    <nav class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark">QR</div>
           <div>
-            <p class="eyebrow">Today's overview</p>
-            <h2>Attendance records</h2>
-          </div>
-          <form method="get" action="{% url 'export_attendance' %}" class="export-form">
-            <input type="month" name="month" value="{{ current_month }}" aria-label="Attendance month" required>
-            <button class="export-button" type="submit">Download Monthly Excel</button>
-          </form>
-          <a class="secondary-button" href="{% url 'faculty_logout' %}">Logout</a>
-        </div>
-
-        <div class="stats">
-          <div class="stat-card">
-            <span>Manual present</span>
-            <strong>{{ students|length }}</strong>
-          </div>
-          <div class="stat-card">
-            <span>QR records</span>
-            <strong>{{ qr_attendance|length }}</strong>
+            <h1>Faculty Dashboard</h1>
+            <p>Attendance Management System</p>
           </div>
         </div>
+        <div class="user-chip">
+          <i class="fa-solid fa-user-tie"></i>
+          <span>Faculty Portal</span>
+        </div>
+      </div>
+    </nav>
 
-        <h3>QR Attendance Today</h3>
-        <div class="record-list">
-          {% for attendance in qr_attendance %}
-          <article class="record">
-            <div class="avatar">{{ attendance.profile.name|slice:":1" }}</div>
-            <div class="record-main">
-              <strong>{{ attendance.profile.name }}</strong>
-              <span>Batch {{ attendance.profile.batch_time }} - {{ attendance.profile.batch_end }}</span>
+    <div class="container">
+      <div class="hero">
+        <h2>Welcome back</h2>
+        <p>Manage student attendance and view today's records</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card primary">
+          <div class="stat-info">
+            <span class="stat-label">Manual Present</span>
+            <i class="fa-solid fa-user-check stat-icon" style="font-size:24px;"></i>
+          </div>
+          <div class="stat-value">{{ students|length }}</div>
+        </div>
+        <div class="stat-card success">
+          <div class="stat-info">
+            <span class="stat-label">QR Records Today</span>
+            <i class="fa-solid fa-qrcode stat-icon" style="font-size:24px;"></i>
+          </div>
+          <div class="stat-value">{{ qr_attendance|length }}</div>
+        </div>
+        <div class="stat-card warning">
+          <div class="stat-info">
+            <span class="stat-label">Current Month</span>
+            <i class="fa-solid fa-calendar stat-icon" style="font-size:24px;"></i>
+          </div>
+          <div class="stat-value">{{ current_month }}</div>
+        </div>
+      </div>
+
+      <div class="main-grid">
+        <section class="qr-panel">
+          <div class="panel-header">
+            <div class="panel-icon"><i class="fa-solid fa-qrcode"></i></div>
+            <div class="panel-title">
+              <h3>Live QR Code</h3>
+              <p>Students scan to mark attendance</p>
             </div>
-            <div class="record-times">
-              <span><b>IN</b> {{ attendance.check_in|date:"h:i A"|default:"-" }}</span>
-              <span><b>OUT</b> {{ attendance.check_out|date:"h:i A"|default:"-" }}</span>
-            </div>
-            <div class="record-total">{{ attendance.total_time }}</div>
-            <span class="status {{ attendance.status|lower|slugify }}">{{ attendance.status }}</span>
-            <form method="POST" class="dashboard-remove">
-              {% csrf_token %}
-              <input type="hidden" name="attendance_id" value="{{ attendance.id }}" />
-              <button type="submit" onclick="return confirm('Remove this attendance record?');">Remove</button>
-            </form>
-          </article>
-          {% empty %}
-          <div class="empty">No QR attendance yet.</div>
-          {% endfor %}
-        </div>
+          </div>
 
-        <div class="action-row">
-          <a class="secondary-button" href="{% url 'add_manually' %}">+ Add Manually</a>
-          <a class="secondary-button" href="/">Submit</a>
-        </div>
-      </section>
-    </main>
-    <footer>
-      <p>&copy; QR Attendance System 2023 - Team Hokage</p>
-    </footer>
+          <div class="qr-card">
+            <img src="{% url 'attendance_qr' %}" alt="QR Attendance Code" />
+            <div class="qr-hint">Share this QR with students for IN/OUT check-in</div>
+            <div class="live-badge">
+              <span class="live-dot"></span>
+              QR is active
+            </div>
+          </div>
+
+          <div class="qr-actions">
+            <a href="{% url 'add_manually' %}" class="btn btn-secondary btn-sm">
+              <i class="fa-solid fa-plus"></i> Add Manually
+            </a>
+            <a href="{% url 'faculty_logout' %}" class="btn btn-secondary btn-sm">
+              <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+          </div>
+        </section>
+
+        <section class="records-panel">
+          <div class="records-header">
+            <div class="records-left">
+              <h3>Attendance Records</h3>
+              <p>Today's check-ins and check-outs</p>
+            </div>
+            <div class="records-actions">
+              <form method="get" action="{% url 'export_attendance' %}" class="export-form">
+                <input type="month" name="month" value="{{ current_month }}" aria-label="Attendance month" required>
+                <button type="submit" class="btn btn-primary">
+                  <i class="fa-solid fa-download"></i> Export Excel
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <div class="record-list">
+            {% for attendance in qr_attendance %}
+            <article class="record">
+              <div class="avatar">{{ attendance.profile.name|slice:":1" }}</div>
+              <div class="record-main">
+                <strong>{{ attendance.profile.name }}</strong>
+                <span>Batch {{ attendance.profile.batch_time }} &ndash; {{ attendance.profile.batch_end }}</span>
+              </div>
+              <div class="record-times">
+                <div class="time-item"><b>IN</b> {{ attendance.check_in|date:"h:i A"|default:"-" }}</div>
+                <div class="time-item"><b>OUT</b> {{ attendance.check_out|date:"h:i A"|default:"-" }}</div>
+              </div>
+              <div class="record-total">{{ attendance.total_time }}</div>
+              <span class="status-badge {{ attendance.status|lower }}">{{ attendance.status }}</span>
+              <div class="record-actions">
+                <form method="POST" class="dashboard-remove" style="display:inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="attendance_id" value="{{ attendance.id }}" />
+                  <button type="submit" class="btn btn-danger btn-sm btn-icon-only" onclick="return confirm('Remove this attendance record?');" title="Remove">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </article>
+            {% empty %}
+            <div class="empty-state">
+              <i class="fa-solid fa-inbox"></i>
+              <h3>No QR attendance yet</h3>
+              <p>Students haven't scanned the QR code today.</p>
+            </div>
+            {% endfor %}
+          </div>
+        </section>
+      </div>
+
+      <footer>
+        <p>&copy; {{ current_month|slice:"0:4" }} QR Attendance System &bull; Team Hokage</p>
+      </footer>
+    </div>
   </body>
 </html>

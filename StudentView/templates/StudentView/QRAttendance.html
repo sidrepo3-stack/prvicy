@@ -4,60 +4,373 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>QR Attendance</title>
-    <link rel="stylesheet" href="{% static 'StudentView/Index_Style.css' %}" />
+    <title>QR Attendance &bull; Secure Check-in</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --primary: #1e3a8a;
+        --primary-dark: #1e40af;
+        --accent: #0ea5e9;
+        --surface: #ffffff;
+        --ink: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --success: #22c55e;
+        --error: #ef4444;
+        --warning: #f59e0b;
+        --radius: 20px;
+        --shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+        --bg:
+          radial-gradient(circle at 10% 15%, rgba(30, 58, 138, 0.15), transparent 28rem),
+          radial-gradient(circle at 90% 85%, rgba(14, 165, 233, 0.12), transparent 28rem),
+          #f3f4f6;
+      }
+
+      body {
+        min-height: 100vh;
+        font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        padding: 24px 16px;
+        display: grid;
+        place-items: center;
+      }
+
+      .qr-page {
+        width: min(560px, 100%);
+      }
+
+      .qr-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 36px 30px;
+        box-shadow: var(--shadow);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding-bottom: 24px;
+        border-bottom: 2px solid var(--border);
+        margin-bottom: 28px;
+      }
+
+      .brand-mark {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 26px;
+        font-weight: 900;
+        box-shadow: 0 10px 24px rgba(30, 58, 138, 0.3);
+      }
+
+      .brand h1 {
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--ink);
+        margin-bottom: 2px;
+      }
+
+      .brand p {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .alert {
+        margin: 0 0 24px;
+        padding: 14px 18px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        border-left: 4px solid;
+        display: none;
+      }
+
+      .alert.show {
+        display: block;
+      }
+
+      .alert.location {
+        background: #fef3c7;
+        color: #92400e;
+        border-color: #fcd34d;
+      }
+
+      .alert.registration {
+        background: #fee2e2;
+        color: #991b1b;
+        border-color: #fecaca;
+      }
+
+      .section-header {
+        margin-bottom: 24px;
+      }
+
+      .eyebrow {
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--primary);
+        margin-bottom: 6px;
+        display: block;
+      }
+
+      .section-header h2 {
+        font-size: 26px;
+        font-weight: 900;
+        color: var(--ink);
+        letter-spacing: -0.02em;
+        margin-bottom: 6px;
+      }
+
+      .section-header p {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .welcome {
+        text-align: center;
+        padding: 26px 20px;
+        border-radius: 16px;
+        background: #f0f9ff;
+        border: 1px solid #bae6fd;
+        margin-bottom: 24px;
+      }
+
+      .welcome .eyebrow {
+        color: var(--accent);
+      }
+
+      .welcome h2 {
+        color: var(--primary);
+      }
+
+      form {
+        display: grid;
+        gap: 18px;
+      }
+
+      label {
+        display: grid;
+        gap: 8px;
+        color: #374151;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      label i {
+        color: var(--muted);
+        margin-right: 8px;
+      }
+
+      input,
+      select {
+        width: 100%;
+        height: 50px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 0 16px;
+        color: var(--ink);
+        font: inherit;
+        font-size: 15px;
+        background: #fafafa;
+        outline: none;
+        transition: all 0.2s ease;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: var(--primary);
+        background: #fff;
+        box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.1);
+      }
+
+      .time-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .custom-course {
+        margin-top: 4px;
+      }
+
+      button {
+        width: 100%;
+        height: 54px;
+        border: 0;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: #fff;
+        font-size: 16px;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 12px 26px rgba(30, 58, 138, 0.3);
+        transition: all 0.2s ease;
+        margin-top: 8px;
+      }
+
+      button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 32px rgba(30, 58, 138, 0.4);
+      }
+
+      button:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
+      }
+
+      .location-status {
+        margin-top: 10px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 13px;
+        text-align: center;
+        font-weight: 600;
+      }
+
+      .location-status i {
+        margin-right: 8px;
+        color: var(--primary);
+      }
+
+      .custom-entry-hint {
+        margin-top: 16px;
+        padding: 14px;
+        border-radius: 12px;
+        background: #f1f5f9;
+        border: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--muted);
+        display: none;
+      }
+
+      .custom-entry-hint.show {
+        display: block;
+      }
+
+      .footer-note {
+        margin-top: 28px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .footer-note i {
+        color: var(--primary);
+        margin-right: 6px;
+      }
+
+      @media (max-width: 520px) {
+        .time-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .qr-card {
+          padding: 28px 22px;
+        }
+
+        .brand h1 {
+          font-size: 22px;
+        }
+      }
+    </style>
   </head>
   <body>
-    <main class="qr-page">
+    <div class="qr-page">
       <section class="qr-card">
         <div class="brand">
-          <span class="brand-mark">QR</span>
+          <div class="brand-mark">QR</div>
           <div>
             <h1>Attendance</h1>
             <p>Secure check-in portal</p>
           </div>
         </div>
 
-        {% if location_error %}<p class="alert" role="alert">{{ location_error }}</p>{% endif %}
-        {% if registration_error %}<p class="alert" role="alert">{{ registration_error }}</p>{% endif %}
+        {% if location_error %}
+          <p class="alert location show">
+            <i class="fa-solid fa-triangle-exclamation" style="margin-right:8px;"></i>{{ location_error }}
+          </p>
+        {% endif %}
+        {% if registration_error %}
+          <p class="alert registration show">
+            <i class="fa-solid fa-circle-exclamation" style="margin-right:8px;"></i>{{ registration_error }}
+          </p>
+        {% endif %}
 
         {% if recognized %}
           <div class="welcome">
-            <p class="eyebrow">Welcome back</p>
+            <span class="eyebrow">Welcome back</span>
             <h2>{{ profile.name }}</h2>
-            <p>Your attendance action will be recorded automatically after location verification.</p>
+            <p>Your attendance will be recorded automatically after location verification.</p>
           </div>
         {% else %}
-          <div class="intro">
-            <p class="eyebrow">First-time registration</p>
+          <div class="section-header">
+            <span class="eyebrow">First-time registration</span>
             <h2>Tell us about your batch</h2>
-            <p>Complete the details below, then allow location access.</p>
+            <p>Complete your details, then allow location access to register and mark IN.</p>
           </div>
-        {% endif %}
 
-        <form id="attendance-form" method="POST" action="{% url 'qr_attendance' %}">
-          {% csrf_token %}
-          <input type="hidden" name="latitude" id="latitude" />
-          <input type="hidden" name="longitude" id="longitude" />
-          {% if not recognized %}
-            <label for="student-name">Name
+          <form id="attendance-form" method="POST" action="{% url 'qr_attendance' %}">
+            {% csrf_token %}
+            <input type="hidden" name="latitude" id="latitude" />
+            <input type="hidden" name="longitude" id="longitude" />
+
+            <label>
+              <i class="fa-solid fa-user"></i>Name
               <input id="student-name" type="text" name="name" maxlength="100" placeholder="Enter your full name" required />
             </label>
-            <label for="email">Email address
+
+            <label>
+              <i class="fa-solid fa-envelope"></i>Email address
               <input id="email" type="email" name="email" maxlength="254" placeholder="student@example.com" required />
             </label>
+
             <div class="time-grid">
-              <label for="student-phone">Student phone
-                <input id="student-phone" type="tel" name="student_phone" maxlength="20" placeholder="Student phone number" required />
+              <label>
+                <i class="fa-solid fa-phone"></i>Student phone
+                <input id="student-phone" type="tel" name="student_phone" maxlength="20" placeholder="Student phone" required />
               </label>
-              <label for="parent-phone">Parent phone
-                <input id="parent-phone" type="tel" name="parent_phone" maxlength="20" placeholder="Parent phone number" required />
+              <label>
+                <i class="fa-solid fa-phone"></i>Parent phone
+                <input id="parent-phone" type="tel" name="parent_phone" maxlength="20" placeholder="Parent phone" required />
               </label>
             </div>
-            <label for="joining-date">Joining date
+
+            <label>
+              <i class="fa-solid fa-calendar"></i>Joining date
               <input id="joining-date" type="date" name="joining_date" required />
             </label>
-            <label for="course-name">Course name
+
+            <label>
+              <i class="fa-solid fa-book"></i>Course name
               <select id="course-name" name="course_name" required>
                 <option value="">Select a course</option>
                 <option value="MS Office">MS Office</option>
@@ -70,25 +383,41 @@
                 <option value="Custom">Custom</option>
               </select>
             </label>
-            <label for="custom-course" id="custom-course-label" hidden>Custom course name
+
+            <label class="custom-entry-hint" id="custom-course-label">
+              <i class="fa-solid fa-pen"></i>Custom course name
               <input id="custom-course" type="text" name="course_custom" maxlength="100" placeholder="Enter course name" />
             </label>
+
             <div class="time-grid">
-              <label for="batch-start">Batch start time
+              <label>
+                <i class="fa-solid fa-clock"></i>Batch start time
                 <input id="batch-start" type="time" name="batch_time" required />
               </label>
-              <label for="batch-end">Batch end time
+              <label>
+                <i class="fa-solid fa-clock"></i>Batch end time
                 <input id="batch-end" type="time" name="batch_end" required />
               </label>
             </div>
-          {% endif %}
-          <button id="submit-button" type="submit" disabled>
-            {% if recognized %}Scan Attendance (IN/OUT){% else %}Register &amp; Mark IN{% endif %}
-          </button>
-        </form>
-        <div class="location-status" id="location-status">Getting location...</div>
+
+            <button id="submit-button" type="submit" disabled>
+              <i class="fa-solid fa-user-plus"></i> Register &amp; Mark IN
+            </button>
+          </form>
+        {% endif %}
+
+        <div class="location-status" id="location-status">
+          <i class="fa-solid fa-location-dot"></i> Getting location&hellip;
+        </div>
+
+        {% if not recognized %}
+          <p class="footer-note">
+            <i class="fa-solid fa-info-circle"></i>
+            Once registered, future scans are automatic.
+          </p>
+        {% endif %}
       </section>
-    </main>
+    </div>
 
     <script>
       const form = document.getElementById("attendance-form");
@@ -97,140 +426,41 @@
       const courseSelect = document.getElementById("course-name");
       const customCourseLabel = document.getElementById("custom-course-label");
       const customCourseInput = document.getElementById("custom-course");
+      let submitted = false;
+
       if (courseSelect) {
         courseSelect.addEventListener("change", () => {
           const isCustom = courseSelect.value === "Custom";
-          customCourseLabel.hidden = !isCustom;
+          customCourseLabel.classList.toggle("show", isCustom);
           customCourseInput.required = isCustom;
         });
       }
-      let submitted = false;
 
       if (!navigator.geolocation) {
-        locationStatus.textContent = "Location services are not supported by this browser.";
+        locationStatus.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="margin-right:8px;color:#ef4444;"></i> Location services not supported.';
       } else {
         navigator.geolocation.getCurrentPosition(
           (position) => {
             document.getElementById("latitude").value = position.coords.latitude;
             document.getElementById("longitude").value = position.coords.longitude;
             submitButton.disabled = false;
-            locationStatus.textContent = "Location received.";
+            locationStatus.innerHTML = '<i class="fa-solid fa-location-dot" style="margin-right:8px;color:#22c55e;"></i> Location received &mdash; ready to submit.';
+            locationStatus.style.color = "#166534";
+            locationStatus.style.background = "#dcfce7";
+            locationStatus.style.borderColor = "#bbf7d0";
+
             {% if recognized %}
             if (!submitted) {
               submitted = true;
-              form.requestSubmit(submitButton);
+              setTimeout(() => form.requestSubmit(submitButton), 800);
             }
             {% endif %}
           },
           () => {
-            locationStatus.textContent = "Please allow location access to mark attendance.";
-          },
-          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-        );
-      }
-    </script>
-  </body>
-</html>
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>QR Attendance</title>
-    <link rel="stylesheet" href="{% static 'StudentView/Index_Style.css' %}" />
-  </head>
-  <body>
-    <main class="qr-page">
-      <section class="qr-card">
-        <div class="brand">
-          <span class="brand-mark">QR</span>
-          <div>
-            <h1>Attendance</h1>
-            <p>Secure check-in portal</p>
-          </div>
-        </div>
-
-        {% if location_error %}<p class="alert" role="alert">{{ location_error }}</p>{% endif %}
-        {% if registration_error %}<p class="alert" role="alert">{{ registration_error }}</p>{% endif %}
-
-        {% if recognized %}
-          <div class="welcome">
-            <p class="eyebrow">Welcome back</p>
-            <h2>{{ profile.name }}</h2>
-            <p>Your attendance action will be recorded automatically after location verification.</p>
-          </div>
-        {% else %}
-          <div class="intro">
-            <p class="eyebrow">First-time registration</p>
-            <h2>Tell us about your batch</h2>
-            <p>Complete the details below, then allow location access.</p>
-          </div>
-        {% endif %}
-
-        <form id="attendance-form" method="POST" action="{% url 'qr_attendance' %}">
-          {% csrf_token %}
-          <input type="hidden" name="latitude" id="latitude" />
-          <input type="hidden" name="longitude" id="longitude" />
-          {% if not recognized %}
-            <label for="student-name">Name
-              <input id="student-name" type="text" name="name" maxlength="100" placeholder="Enter your full name" required />
-            </label>
-            <label for="email">Email address
-              <input id="email" type="email" name="email" maxlength="254" placeholder="student@example.com" required />
-            </label>
-            <div class="time-grid">
-              <label for="student-phone">Student phone
-                <input id="student-phone" type="tel" name="student_phone" maxlength="20" placeholder="Student phone number" required />
-              </label>
-              <label for="parent-phone">Parent phone
-                <input id="parent-phone" type="tel" name="parent_phone" maxlength="20" placeholder="Parent phone number" required />
-              </label>
-            </div>
-            <label for="joining-date">Joining date
-              <input id="joining-date" type="date" name="joining_date" required />
-            </label>
-            <div class="time-grid">
-              <label for="batch-start">Batch start time
-                <input id="batch-start" type="time" name="batch_time" required />
-              </label>
-              <label for="batch-end">Batch end time
-                <input id="batch-end" type="time" name="batch_end" required />
-              </label>
-            </div>
-          {% endif %}
-          <button id="submit-button" type="submit" disabled>
-            {% if recognized %}Scan Attendance (IN/OUT){% else %}Register &amp; Mark IN{% endif %}
-          </button>
-        </form>
-        <div class="location-status" id="location-status">Getting location...</div>
-      </section>
-    </main>
-
-    <script>
-      const form = document.getElementById("attendance-form");
-      const submitButton = document.getElementById("submit-button");
-      const locationStatus = document.getElementById("location-status");
-      let submitted = false;
-
-      if (!navigator.geolocation) {
-        locationStatus.textContent = "Location services are not supported by this browser.";
-      } else {
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            document.getElementById("latitude").value = position.coords.latitude;
-            document.getElementById("longitude").value = position.coords.longitude;
-            submitButton.disabled = false;
-            locationStatus.textContent = "Location received.";
-            {% if recognized %}
-            if (!submitted) {
-              submitted = true;
-              form.requestSubmit(submitButton);
-            }
-            {% endif %}
-          },
-          () => {
-            locationStatus.textContent = "Please allow location access to mark attendance.";
+            locationStatus.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="margin-right:8px;color:#ef4444;"></i> Please allow location access to mark attendance.';
+            locationStatus.style.color = "#991b1b";
+            locationStatus.style.background = "#fee2e2";
+            locationStatus.style.borderColor = "#fecaca";
           },
           { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
         );
